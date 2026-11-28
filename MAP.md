@@ -70,6 +70,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/handoff/2026-11-28-tv1-health-versions.md` | Handoff TV1: G1 đạt, health version, chưa có `model_version` (K08), câu hỏi K08/K11 |
 | `deliverables/handoff/2026-11-28-tv1-normalize-fixture-n01.md` | Handoff TV1: fixture N01 (6 cách → 1 key), cấu trúc file, đoạn mã chạy trong CI (đã chạy thử), câu hỏi K01 |
 | `deliverables/handoff/2026-11-28-tv2-qr-decode-upload.md` | Handoff TV2: `POST /v1/qr/decode` (multipart một trường `image`), giới hạn, bảng mã lỗi, ví dụ chạy thật, lưu ý `Content-Length`/`filename`, câu hỏi K02/K03 |
+| `deliverables/handoff/2026-11-28-tv1-tv2-live-demo-isolation.md` | Handoff TV1 + TV2: `mode=live` bỏ qua org/nhóm/holder synthetic, 12 golden đổi `mode=demo`, bảng ảnh hưởng, việc chờ TV3 (đề xuất D-062) |
 | `deliverables/handoff/2026-11-28-tv2-group-trust-registry-k09.md` | Handoff TV2 (+ TV1 đọc registry): PUT group trust, GET registry, quyền ghi deny-by-default, bot phải kiểm admin Discord, câu hỏi K09 cho T-06d |
 | `deliverables/handoff/2026-11-28-tv1-tv2-evidence-endpoint-k06.md` | Handoff TV1 + TV2: evidence endpoint, chỉ recipient, quyền gửi theo client, bot phải xác minh moderator trước `mod_confirmed`, `source_url`, câu hỏi cho T-06d |
 | `deliverables/codex-inbox/README.md` | Quy ước và mẫu ghi chú cuối phiên của Codex; file đã nhập chuyển sang `processed/` |
@@ -80,7 +81,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 
 ## 2. REPO — `Source code-SafeTransfer\FraudWaveAI-Momo\`
 
-Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Nhánh hiện tại `tv3/group-trust-registry-api` (T-22 đã nghiệm thu `done`, chưa commit; T-22a chưa bắt đầu), nằm trên commit `65c2e20` (T-21, TV3 commit trên `tv3/evidence-ingestion`, đã nghiệm thu; T-20 là `31cf24e`; T-11, T-12, T-13, T-25 và các task trước đã commit trên chuỗi nhánh `tv3/*` [ĐÃ XÁC MINH 28/11]). `main` mới có "Initial commit", các nhánh `tv3/*` chưa merge qua PR.
+Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Nhánh hiện tại `tv3/live-demo-isolation` (T-22a đã nghiệm thu `done`, chưa commit), nằm trên commit `79040d5` (T-22, `tv3/group-trust-registry-api`; `65c2e20` là T-21  trên `tv3/evidence-ingestion`, đã nghiệm thu; T-20 là `31cf24e`; T-11, T-12, T-13, T-25 và các task trước đã commit trên chuỗi nhánh `tv3/*` [ĐÃ XÁC MINH 28/11]). `main` mới có "Initial commit", các nhánh `tv3/*` chưa merge qua PR.
 
 | Đường dẫn | Nội dung |
 | --- | --- |
@@ -160,6 +161,7 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `src/fraudweave/registry/service.py` | `GroupTrustService.put` (T-22, marker K09): quyền ghi deny-by-default (`FW_GROUP_TRUST_WRITERS`), thay toàn bộ anchors + fund accounts, nhóm synthetic không sửa được; `OrgRegistryService.search`; lỗi DB = 503 (D-060 đề xuất) |
 | `src/fraudweave/api/routers/groups.py`, `routers/registry.py` | `PUT /v1/groups/{guild_hash}/trust` (path `g_...`), `GET /v1/registry/orgs?q=`; đều `enforce_rate_limit` (T-22) |
 | `tests/unit/test_group_trust_service.py`, `tests/contract/test_{groups,registry}_endpoint.py` | T-22: quyền ghi, hash sai dạng/Discord ID thô, 400/422 không echo, nhóm synthetic bị khoá, thay toàn bộ, đua ghi, claim khớp quỹ khai → Xanh, tìm kiếm không phân biệt dấu; phần cần Postgres: 26 test (gồm test ép tranh chấp khoá) |
+| `tests/golden/test_live_isolation.py`, `tests/unit/test_live_demo_wiring.py` | T-22a: 11 golden gửi `mode=live` không nhận gì từ org/nhóm/holder synthetic, không Xanh khi có claim; `mode=demo` vẫn đúng verdict; wiring `mode` + Name Inquiry Mock chỉ ở demo (5 test không cần DB); `claim_providers`/`repository` có tham số `include_synthetic`, `mode` bắt buộc ở `resolve_claim` |
 | `tests/unit/test_{claim_providers,name_inquiry_mock,transfer_service,config}.py`, `tests/contract/test_transfer_endpoint.py` | T-18/T-19: alias chính xác, mock, service + audit + privacy + fail-closed, auth/envelope |
 | `contracts/fixtures/normalize/n01_same_recipient_six_ways.json` | T-13: 1 người nhận synthetic (VCB `999000…0777`) viết 6 cách (4 nhập tay, 2 VietQR tĩnh, một có amount) → 1 `recipient_key`; khoá HMAC giả công khai trong file; 3 ca `must_differ`; TV1 chạy trong CI của họ |
 | `tests/contract/test_normalize_fixtures.py` | T-13: tính lại key bằng `hmac` thư viện chuẩn (không dùng `hashing.py`), chạy `normalize_manual_recipient` + `parse_vietqr` trên từng input |
@@ -173,6 +175,7 @@ Hiện trống. Mỗi thử nghiệm là một thư mục `YYYY-MM-DD-<slug>/` c
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| `2026-11-28-t22a-mutants/` | Script mutation T-22a trên bản sao REPO: 24 mutant, 13 không cần DB (agent chạy) và 11 cần Postgres; TV3 đã chạy 24/24 killed |
 | `2026-11-28-t22-db-mutants/` | Script chạy 3 mutant T-22 chỉ test DB bắt được (N13, N14, N16) trên bản sao REPO, cần Postgres; TV3 chạy, chưa chạy bởi agent |
 
 ## 4. WORKTREES — `worktrees\`
