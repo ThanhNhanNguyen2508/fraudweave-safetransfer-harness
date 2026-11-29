@@ -30,4 +30,5 @@
 ## Ngoại lệ có ghi rõ (D-054)
 - `POST /v1/qr/decode` được trả `vietqr_payload` thô (chứa STK) cho chính người gọi đã xác thực, vì client cần gửi lại ở `transfer-risk`. Ngoại lệ **chỉ áp cho endpoint này**.
 - Điều kiện đi kèm: không lưu, không log, không cache payload; không đưa vào exception, telemetry hay error response; response có `Cache-Control: no-store`; không ghi audit cho decode; tên file upload không được đọc hay log.
-- Ngoài endpoint này, quy tắc "chỉ `qr_amount` được trả về trong response" vẫn giữ nguyên.
+- D-064: ngoại lệ mở rộng cho `POST /web/api/qr` của trang SafeTransfer Check (cùng điều kiện: `no-store`, không lưu, không log, chỉ trả cho người tải ảnh; chạy uvicorn với `--no-access-log` để không ghi IP khách).
+- Ngoài hai endpoint này, quy tắc "chỉ `qr_amount` được trả về trong response" vẫn giữ nguyên.

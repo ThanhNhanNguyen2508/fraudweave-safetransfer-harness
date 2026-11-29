@@ -1,6 +1,6 @@
 # MAP — bản đồ 3 thư mục
 
-> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-11-28 (phiên 16). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
+> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-11-29 (phiên 19). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
 > Gốc: `C:\Users\Dell\Downloads\MomoTechDay\Implements\`
 
 ## Tìm / lưu thông tin ở đâu
@@ -65,6 +65,8 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/handoff/2026-11-27-tv1-contracts-and-claim-context.md` | Handoff T-06c cho TV1: models dùng chung, C7–C9 reserved, K04 v2, câu hỏi K01/K04/K06–K08/K11 |
 | `deliverables/handoff/2026-11-27-tv1-recipient-key-and-normalisation.md` | Handoff TV1 cho T-07/T-08/T-09: hàm `fw_common`, quy tắc K01, bảng map lỗi, 4 vector hồi quy, câu hỏi K01 |
 | `deliverables/handoff/2026-11-27-k04-d048-claim-pairing.md` | Handoff TV1 + TV2: K04 D-048 (miễn C3 khi khớp official, ghép cặp claim–tài khoản), bảng ca đổi kết quả, 12 golden không đổi |
+| `deliverables/2026-11-29-fraud-dataset-v1-research-plan.md` | Research và kế hoạch Vietnam Fraud Intelligence Dataset v1 (bản 3, TV3 duyệt có điều kiện): nguồn, ứng viên, audit, policy `official_accounts_complete` + `valid_from/valid_until`, VA/C3, importer, demo D1–D7, đề xuất PLAN/decision/acceptance (mục 14 thắng khi mâu thuẫn; chưa vào PLAN) |
+| `deliverables/t23-manual-check.md` | Checklist kiểm tay trang SafeTransfer Check (G2 Xanh, R3 Đỏ, live cách ly, đổi input, lỗi hệ thống); TV3 chạy và ghi lại |
 | `deliverables/2026-11-28-gate-g1-acceptance.md` | Biên bản nghiệm thu Gate G1 theo SPEC §6: đối chiếu từng tiêu chí, kết quả test (866 pass trên Postgres), contract-audit |
 | `deliverables/handoff/2026-11-28-tv2-health-versions-rate-limit.md` | Handoff TV2: health có version, 429 `rate_limited` + `Retry-After`, thứ tự 401→429→400/422, câu hỏi K03/K12 |
 | `deliverables/handoff/2026-11-28-tv1-health-versions.md` | Handoff TV1: G1 đạt, health version, chưa có `model_version` (K08), câu hỏi K08/K11 |
@@ -81,7 +83,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 
 ## 2. REPO — `Source code-SafeTransfer\FraudWaveAI-Momo\`
 
-Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Nhánh hiện tại `tv3/live-demo-isolation` (T-22a đã nghiệm thu `done`, chưa commit), nằm trên commit `79040d5` (T-22, `tv3/group-trust-registry-api`; `65c2e20` là T-21  trên `tv3/evidence-ingestion`, đã nghiệm thu; T-20 là `31cf24e`; T-11, T-12, T-13, T-25 và các task trước đã commit trên chuỗi nhánh `tv3/*` [ĐÃ XÁC MINH 28/11]). `main` mới có "Initial commit", các nhánh `tv3/*` chưa merge qua PR.
+Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Nhánh hiện tại `tv3/safetransfer-check-web` (T-23 `done` 29/11, chờ TV3 commit; T-22a đã commit trên `tv3/live-demo-isolation`), nằm trên commit `79040d5` (T-22, `tv3/group-trust-registry-api`; `65c2e20` là T-21  trên `tv3/evidence-ingestion`, đã nghiệm thu; T-20 là `31cf24e`; T-11, T-12, T-13, T-25 và các task trước đã commit trên chuỗi nhánh `tv3/*` [ĐÃ XÁC MINH 28/11]). `main` mới có "Initial commit", các nhánh `tv3/*` chưa merge qua PR.
 
 | Đường dẫn | Nội dung |
 | --- | --- |
@@ -162,10 +164,14 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `src/fraudweave/api/routers/groups.py`, `routers/registry.py` | `PUT /v1/groups/{guild_hash}/trust` (path `g_...`), `GET /v1/registry/orgs?q=`; đều `enforce_rate_limit` (T-22) |
 | `tests/unit/test_group_trust_service.py`, `tests/contract/test_{groups,registry}_endpoint.py` | T-22: quyền ghi, hash sai dạng/Discord ID thô, 400/422 không echo, nhóm synthetic bị khoá, thay toàn bộ, đua ghi, claim khớp quỹ khai → Xanh, tìm kiếm không phân biệt dấu; phần cần Postgres: 26 test (gồm test ép tranh chấp khoá) |
 | `tests/golden/test_live_isolation.py`, `tests/unit/test_live_demo_wiring.py` | T-22a: 11 golden gửi `mode=live` không nhận gì từ org/nhóm/holder synthetic, không Xanh khi có claim; `mode=demo` vẫn đúng verdict; wiring `mode` + Name Inquiry Mock chỉ ở demo (5 test không cần DB); `claim_providers`/`repository` có tham số `include_synthetic`, `mode` bắt buộc ở `resolve_claim` |
+| `src/fraudweave/api/web_guard.py`, `web_models.py`, `routers/web.py` | T-23 (D-064): trang `/web` và API riêng `/web/api/{config,check,qr,orgs}`, ngoài `/v1` và OpenAPI; `FW_WEB_MODE` off/demo/live do server quyết, guard Origin + `X-Requested-With`, khách = HMAC(IP) có tiền tố tách miền (không tin `X-Forwarded-For`), ngân sách theo khách và toàn trang, gọi thẳng `post_transfer_risk`/`post_qr_decode`; `RateLimiter` có trần số khách và dọn bucket hết hạn |
+| `src/fraudweave/api/web_body_limit.py` | T-23: middleware chỉ cho `POST /web/api/check`: guard không cần body chạy trước, `Content-Length` khai báo, đếm byte thật, 413 khi > 16 KiB, phát lại body; `/web/api/qr` và `/v1` không đổi |
+| `web/safetransfer-check/{index.html,app.js,style.css}` | T-23: trang tĩnh mobile-first, không secret, không CDN, CSP chặt, chỉ DOM node/text, xoá kết quả cũ khi đổi input, Xám khác "Không kiểm tra được" |
+| `tests/contract/test_web_{api,body_limit}.py`, `tests/unit/test_{web_guard,web_static}.py`, `tests/golden/test_web_check.py` | T-23: công tắc off, guard, mode do server quyết, giới hạn theo khách/toàn trang, QR, privacy, file tĩnh (không key/URL ngoài/innerHTML), ca mẫu = golden G2/R3; phần cần Postgres: 6 test (G2 Xanh, R3 Đỏ qua form, live cách ly) |
 | `tests/unit/test_{claim_providers,name_inquiry_mock,transfer_service,config}.py`, `tests/contract/test_transfer_endpoint.py` | T-18/T-19: alias chính xác, mock, service + audit + privacy + fail-closed, auth/envelope |
 | `contracts/fixtures/normalize/n01_same_recipient_six_ways.json` | T-13: 1 người nhận synthetic (VCB `999000…0777`) viết 6 cách (4 nhập tay, 2 VietQR tĩnh, một có amount) → 1 `recipient_key`; khoá HMAC giả công khai trong file; 3 ca `must_differ`; TV1 chạy trong CI của họ |
 | `tests/contract/test_normalize_fixtures.py` | T-13: tính lại key bằng `hmac` thư viện chuẩn (không dùng `hashing.py`), chạy `normalize_manual_recipient` + `parse_vietqr` trên từng input |
-| `.gitkeep` | `src/fraudweave/integrations`, `web/safetransfer-check` (chưa dùng); `tests/golden/.gitkeep` còn sót dù thư mục đã có test (dọn khi tiện) |
+| `.gitkeep` | `src/fraudweave/integrations` (chưa dùng); `tests/golden/.gitkeep` còn sót dù thư mục đã có test (dọn khi tiện) |
 
 Chưa có (theo PLAN): `.worktreeinclude`, `scripts/new_worktree.ps1`, `check_prepush.ps1` (T-04b).
 
@@ -175,6 +181,7 @@ Hiện trống. Mỗi thử nghiệm là một thư mục `YYYY-MM-DD-<slug>/` c
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| `2026-11-28-t23-mutants/` | Script mutation T-23: 45 mutant của guard (Origin, Host), giới hạn body, mode, giới hạn, visitor id, CSP, config; không cần DB; agent đã chạy |
 | `2026-11-28-t22a-mutants/` | Script mutation T-22a trên bản sao REPO: 24 mutant, 13 không cần DB (agent chạy) và 11 cần Postgres; TV3 đã chạy 24/24 killed |
 | `2026-11-28-t22-db-mutants/` | Script chạy 3 mutant T-22 chỉ test DB bắt được (N13, N14, N16) trên bản sao REPO, cần Postgres; TV3 chạy, chưa chạy bởi agent |
 
