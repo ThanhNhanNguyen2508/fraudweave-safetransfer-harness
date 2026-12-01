@@ -3,7 +3,8 @@
 > Ngày 01/12/2026, phiên 22. Áp dụng D-073, D-074. TV3 tự chạy toàn bộ. Agent không chạy được vì cần `FW_HMAC_KEY` thật, DB demo và trình duyệt.
 > Tài liệu này không chứa STK thật. Các ca dùng `record_id` và ảnh QR trong `Data_staging\FraudWeave_T34_Dataset_v1.1_Handoff\qr_fixtures\`. Ảnh này do nhóm tự sinh để kiểm thử, **không phải QR gốc của tổ chức**, không dùng để chuyển tiền.
 > Ghi kết quả thật vào cột "Kết quả". Ca nào chưa chạy thì giữ [CHƯA KIỂM CHỨNG].
-> **Kết quả 01/12 (TV3):** D1–D9 đúng ở demo mode. Bước import ở mục 1 đã chạy (suy ra từ D1/D1b/D1c/D3 ra Xanh), nhưng output của từng lệnh chưa ghi lại. D10 (live) chưa xác nhận.
+> **Kết quả cuối 01/12 (TV3 báo, nghiệm thu D-092):** A0 9 pass; A1–A3 import đã áp dụng và idempotent (40 org / 62 tài khoản, `created=0`); D1–D9 PASS (demo); D10 PASS 5 bước (live). Chi tiết ở mục 7.
+> Kết quả trước đó (01/12 sớm): D1–D9 đúng ở demo mode. Bước import ở mục 1 đã chạy (suy ra từ D1/D1b/D1c/D3 ra Xanh), nhưng output của từng lệnh chưa ghi lại. D10 (live) chưa xác nhận.
 
 ## 0. Trạng thái trước bước này
 
@@ -63,7 +64,7 @@ Lưu ý:
 | D7 | BIN chưa hỗ trợ (HDBank) | Upload `T34-040.png` | Điện lực Tây Ninh | Lỗi `unknown_bank`, **không có verdict**; trang báo không kiểm tra được ngân hàng này | PASS (TV3, 01/12, demo mode) |
 | D8 | STK sai định dạng (4 số) | Upload `T34-072.png` | (tuỳ) | Lỗi `invalid_recipient`, không có verdict | PASS (TV3, 01/12, demo mode) |
 | D9 | Golden synthetic không đổi | Ca mẫu G2 / R3 trên trang | như T-23 | G2 **Xanh**, R3 **Đỏ** | PASS (TV3, 01/12, demo mode) |
-| D10 | Live mode | Khởi động lại với `FW_WEB_MODE=live`, chạy lại D1 rồi D2b | như D1 / D2b | D1 **Xanh**, D2b **Đỏ C2**: org thật dùng ở cả live (D-073(7)). Claim "EVN demo" không resolve được | [CHƯA KIỂM CHỨNG]: TV3 báo "D1–D10 đúng với demo mode"; chưa rõ đã chạy với `FW_WEB_MODE=live` chưa |
+| D10 | Live mode | Khởi động lại với `FW_WEB_MODE=live`, chạy lại D1 rồi D2b | như D1 / D2b | D1 **Xanh**, D2b **Đỏ C2**: org thật dùng ở cả live (D-073(7)). Claim "EVN demo" không resolve được | PASS 5 bước (TV3 báo 01/12, live), gồm cách ly G2 synthetic |
 
 ## 4. Limitation phải nói khi demo
 
@@ -106,3 +107,18 @@ uv run uvicorn fraudweave.api.main:app --no-access-log --no-proxy-headers   # ht
 Ghi vào cột "Kết quả" của dòng D10 (mục 3): PASS/FAIL từng bước, nhãn trang ở bước 1, ngày giờ. Bước 3 không có C3 và bước 4 không Xanh là điểm khác với demo; nếu khác mong đợi, dừng và báo nguyên văn (có thể là lỗi cách ly live, ưu tiên cao).
 
 Sau khi TV3 báo A và B: agent ghi D-092 (nghiệm thu T-34-C), chuyển T-34-C sang `done`, mở T-36(a).
+
+## 7. Kết quả nghiệm thu T-34-C (TV3 báo 01/12, agent ghi lại)
+
+| Mục | Kết quả [TV3 báo] |
+| --- | --- |
+| A0 `test_dataset_validate_script.py` với `FW_DATASET_STAGING` | 9 passed, 0 failed, 0 skipped, 10,91 s |
+| A1 `dataset_validate --approval --check-db` | dataset 1.1-handoff; eligible 62; approved 62; QR image mismatch 0; source exceptions 32; **DB check: 102 collision (40 org + 62 tài khoản), 0 evidence row** |
+| A2 `dataset_import` dry run | DRY RUN (rolled back): orgs created=0 unchanged=40; accounts created=0 unchanged=62; evidence rows on imported accounts=0 |
+| A3 `dataset_import --apply` | APPLIED: orgs created=0 unchanged=40; accounts created=0 unchanged=62; evidence=0 (**idempotency đã chứng minh trên DB demo**) |
+| D1–D9 (demo) | PASS toàn bộ |
+| D10 (live) | PASS cả 5 bước, gồm cách ly G2 synthetic |
+
+**Audit "102 collision" [ĐÃ XÁC MINH bằng đọc code `validate.py:386-410` + test `test_dataset_validate_script.py:84`]:** đây là hành vi **thiết kế**, không phải defect. `--check-db` là cổng **trước import** (T-34-A1): mọi org_id đã có trong DB ngoài handoff, và mọi `recipient_key` của dataset đã nằm trong `org_official_accounts`/`group_fund_accounts`, đều bị báo là collision để import không ghi đè lặng lẽ. Sau import, đúng 40 org (org_id đã tồn tại) + 62 tài khoản (key đã tồn tại) = **102** va chạm, khớp chính xác số importer báo `unchanged`; 0 evidence row cũng khớp. Hệ quả: chạy `--check-db` **sau** import luôn exit 1; con số 102 là bằng chứng nhất quán (DB chứa đúng dataset), không phải lỗi. Mong đợi "0 collision" ở mục 1 chỉ đúng **trước** import lần đầu; sau import dùng dry run/`--apply` (báo `unchanged`) để kiểm. Không sửa code. Cải tiến tuỳ chọn, **không làm** (ngoài scope): cờ `--post-import` coi "đã tồn tại và giống hệt" là OK.
+
+Còn lại sau T-34-C: gửi handoff registry cho TV1/TV2 (đã cập nhật), T-36.
