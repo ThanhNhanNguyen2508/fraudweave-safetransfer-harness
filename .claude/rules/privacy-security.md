@@ -23,6 +23,7 @@
 - Dữ liệu demo **luôn synthetic và có cờ** (`source = simulation` hoặc cờ synthetic trong seed). Không dùng STK/tên người thật.
 - Dữ liệu tổ chức thật phải có `source_url` lấy từ website chính thức của tổ chức.
 - Simulation evidence chỉ được tính khi `mode=demo`.
+- Evidence trên STK dải synthetic `999000…` luôn được **server** đánh dấu `is_synthetic` (D-088), client không khai được và `mode` không vượt được grant; chỉ tính ở demo. Vòng đời báo cáo/xác nhận khi demo chỉ chạy trên STK synthetic ngoài seed, không trên STK thật. Test cần người nhận non-synthetic dùng dải `999100…`, chỉ trong test DB.
 
 ## An toàn verdict
 - Lỗi 5xx/timeout **không bao giờ** trả Xanh; client hiển thị "Không kiểm tra được".

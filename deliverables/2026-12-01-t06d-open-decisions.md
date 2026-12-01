@@ -67,3 +67,4 @@
 | C1 cũ simulator | Không làm, đích là `/web` | D-077(4) |
 | D1 cũ kiến trúc | Chuyển thành B1 (PENDING OWNER) | D-079(4) |
 | Anchor resolution | Hoãn | D-079(1) |
+| D9 cách demo moderation sau N1 | A4: server quyết synthetic theo dải STK, vòng đời trên STK synthetic ngoài seed | D-088 (thay D-087) |

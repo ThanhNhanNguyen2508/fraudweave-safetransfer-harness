@@ -12,7 +12,7 @@
 Phần TV3 đã chốt thay cho các ý [CẦN TV3 DUYỆT] bên dưới; chỗ nào mâu thuẫn thì mục này thắng. Phiếu vẫn là **bản nháp chưa ký** gửi TV2.
 - **K01:** TV3 duyệt helper định danh (D-078): HMAC-SHA256, khoá **`FW_IDENTITY_HMAC_KEY`** (không phải `FW_ID_HMAC_KEY`), không xoay; `member_hash` theo guild, `reporter_hash` toàn deployment; `sender_hash` phải tương thích member identity, cách làm chờ TV1/TV2 (không còn đề xuất "bỏ `s_`"). TV3 viết helper + IH01 ở T-37; TV2 cần đổi chữ ký `member_hash` thành `(guild_id, user_id)` và chạy IH01.
 - **K02/K03:** giữ như dưới. Mọi acceptance chạy demo mode (D-077(5)).
-- **K05/K06:** D-080 (TV3 duyệt): `mod_confirmed` chỉ cho client được phép; kết quả AI không tự thành verified; thêm N1 (STK dải `999000` chỉ nhận `simulation`, sẽ làm ở T-27). Retract API và `confirmation_id` **hoãn** (D-079).
+- **K05/K06:** D-080 (TV3 duyệt): `mod_confirmed` chỉ cho client được phép; kết quả AI không tự thành verified; A4 (D-088, sẽ làm ở T-27): server tự quyết dữ liệu synthetic theo dải `999000`; báo cáo/xác nhận trên STK synthetic được nhận, chỉ tác dụng ở demo; không đổi schema/`simulation`. Retract API và `confirmation_id` **hoãn** (D-079).
 - **K07/K10:** D-081: vòng đời `screening_id` TV3 duyệt; `#sid=` vẫn là đề xuất; đích là `/web`, **không có Banking Simulator riêng** (D-077).
 - **K09:** D-082: thay toàn bộ, 20/10, **từ chối `declared_accounts_only` + quỹ rỗng**. TV2 cần thêm bước xác nhận trước khi ghi.
 - **K11/K12:** PENDING OWNER (D-079(4)); đề xuất 2 key/2 process bên dưới **chưa** được duyệt.

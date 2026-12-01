@@ -37,7 +37,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `MAP.md` | File này |
 | `README.md` | Hướng dẫn bắt đầu ngắn cho người mới / Codex: 3 tầng, lệnh khởi động 2 agent |
 | `SPEC.md` | Phạm vi, mục tiêu đo được, decision table, 11 golden cases, Done theo gate |
-| `PLAN.md` | Task T-01…T-36 (có T-04a/b, T-06b/c/d, T-07a) bám gate G1/G2/G3, đường găng G1, trạng thái, phụ thuộc, test chứng minh |
+| `PLAN.md` | Task T-01…T-37 (có T-04a/b, T-06b/c/d, T-07a, T-22a/b, T-34-A1/A2/A3/B/C) bám gate G1/G2/G3, đường găng G1, trạng thái, phụ thuộc, test chứng minh |
 | `CONTRACT_STATUS.md` | Bảng K01–K12 + stub/adapter + câu hỏi mở + lịch sử thay đổi |
 | `.gitignore` | Loại CLAUDE.local.md, settings.local.json, `.claude/worktrees/`, .env*, thư mục/file tạm |
 | `.claude/settings.json` | additionalDirectories (REPO, SANDBOX, worktrees), allow lệnh an toàn, ask reset/clean/xoá, **deny** `git add/commit/push`, `gh`, đọc/sửa `.env`, sửa `sources/` |

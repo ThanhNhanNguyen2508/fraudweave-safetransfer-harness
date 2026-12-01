@@ -89,7 +89,7 @@ Import trực tiếp từ repo TV3 cũng được nếu TV2 muốn, nhưng vẫn
 ## 7. Sắp đổi phía TV3 (chưa code, sẽ báo lại)
 
 - **K09 (D-082):** `payment_policy=declared_accounts_only` với `declared_fund_accounts` rỗng sẽ bị từ chối. `none` cộng danh sách rỗng vẫn được nhận. TV2 nên hiện rõ "cấu hình sẽ bị thay toàn bộ" và xác nhận trước khi ghi.
-- **K05/K06 (D-080, N1):** STK dải synthetic `999000…` sẽ chỉ nhận `source=simulation`. `user_report`/`mod_confirmed` trên dải này sẽ bị 400.
+- **K05/K06 (D-088, A4, chưa code):** server tự quyết dữ liệu synthetic theo dải STK `999000…`. `user_report`/`mod_confirmed` trên STK synthetic **vẫn được nhận**, được đánh dấu synthetic, chỉ có tác dụng ở demo mode, live bỏ qua. Bot **không** cần cấu hình riêng cho demo và **không** gửi `simulation`. `curated_feed`/`public_warning` trên STK synthetic → 400 (bot không dùng hai nguồn này).
 - **Hoãn (D-079):** API retract, `confirmation_id`. Bot không tự retry request ghi.
 
 ## 8. Nghiệm thu phía TV2 (TV2 chạy, TV3 chưa xác nhận)
@@ -102,6 +102,12 @@ Import trực tiếp từ repo TV3 cũng được nếu TV2 muốn, nhưng vẫn
 | AT-07 | `/confirm` moderator → 201 `verified` (khi đã có grant); mất quyền giữa chừng → không có request | ☐ |
 
 Mọi lần chạy nghiệm thu dùng **demo mode** và dữ liệu synthetic (D-077(5)).
+
+> **Cập nhật 01/12 (D-086, D-088):** AT-05/06/07/08 là điều kiện bắt buộc trước khi hoàn tất MVP. Demo dùng **STK synthetic `999000…` chưa có trong seed** (TV3 cung cấp số); bot gửi `user_report`/`mod_confirmed` như bình thường. **Không** demo báo cáo/xác nhận trên STK thật; STK thật trong demo chỉ để tra cứu. TV3 chạy lại seed trước buổi demo.
+>
+> | ID | Kiểm gì | Kết quả |
+> | --- | --- | --- |
+> | AT-08 | Vòng đời trên **cùng** STK synthetic ngoài seed, **cùng** `scam_type`: chưa có evidence → `/report` → Check (demo) ra **Vàng** → `/confirm` moderator → Check (demo) ra **Đỏ**; cùng STK ở live không bị ảnh hưởng | ☐ |
 
 ## 9. Câu hỏi cho TV2
 
