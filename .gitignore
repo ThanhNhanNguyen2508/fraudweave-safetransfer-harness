@@ -22,3 +22,10 @@ scratch/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Real dataset staging must never enter this repo (D-066, D-073)
+FraudWeave_T34_Dataset*/
+FraudWeave_T34_Dataset*.zip
+*Dataset*_Handoff*/
+*Dataset*_Handoff*.zip
+Data_staging/

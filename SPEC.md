@@ -121,9 +121,10 @@ Fixture bổ sung: `contracts/fixtures/normalize/` (cùng 1 người nhận vi�
 | **G1** | 29/11 | `fw_common` có test: normalise + **VietQR parse + CRC**; DB schema + migrations + seed synthetic chạy được; `POST /v1/transfer-risk` pass **golden G1, R1, Y1, E1 trên DB thật = Postgres local (docker-compose)**; `ruff` sạch; `/v1/health` trả `policy_version` |
 | Mốc giữa | 1/12 | **VietQR encode + decode ảnh + `POST /v1/qr/decode`**; đủ **11 golden + A4** pass (D-040); evidence ingestion; name inquiry mock; trang SafeTransfer Check chạy được (có ô chọn demo group); **eval set ≥ 150 ca freeze 1/12** |
 | **G2** | 5/12 | K06–K10 đã chốt hoặc có adapter thật thay stub; TV2 gọi API thật; luồng Discord message → cảnh báo → "Chuyển khoản" → verdict Đỏ chạy end-to-end |
-| **G3** | 9/12 | p95 `transfer-risk` ≤ 150 ms đã đo; báo cáo eval ≥ 95% đúng và 0 Xanh sai; registry 50 tổ chức có `source_url`; demo script hoàn chỉnh |
+| **G3** | 9/12 | p95 `transfer-risk` ≤ 150 ms đã đo; báo cáo eval ≥ 95% đúng và 0 Xanh sai; registry gồm các org thật **được TV3 duyệt từng record** từ dataset v1.1 (46 candidate profile, không còn mục tiêu 50 org, D-073), mọi org có `source_url`; demo script hoàn chỉnh |
 
 ## 7. Chưa kiểm chứng
 
 - Chi tiết VietQR/EMVCo (tag 38 GUID, service code, tag 62, CRC) và danh sách BIN phải đối chiếu spec NAPAS chính thức, có `source_url`, chỉ dùng mẫu QR công khai, trước khi K02 lên FROZEN (task T-07a, D-021). **Kết quả T-07a (27/11):** BIN có nguồn NHNN [ĐÃ XÁC MINH]; quy tắc tag chỉ có nguồn thứ cấp [CHƯA KIỂM CHỨNG nguồn chính], xem `REPO/docs/vietqr-spec-notes.md`.
 - Dữ liệu registry trong contract (EVN, hotline 19009000...) là placeholder.
+- **Registry thật T-34 (D-073, sửa 01/12):** chỉ xác minh danh tính người nhận (tài khoản thuộc đúng org), **không** xác minh mục đích thanh toán hay phạm vi chiến dịch; record standard và restricted đều có thể được TV3 duyệt. Giả định **closed-world** của `st-policy-0.2`: org thật được kích hoạt thì mọi tài khoản không được kích hoạt (kể cả tài khoản hợp lệ chưa có trong registry) ra Đỏ C2. Áp cho cả demo và live nếu dùng chung database; trong cuộc thi chỉ chạy demo, nhưng không phải cơ chế demo-only do code enforce. Không phản ánh độ chính xác production.

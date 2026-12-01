@@ -183,13 +183,38 @@ Chốt phiên: cập nhật session-log, PLAN, MAP; chạy skill contract-audit;
 ```
 
 Phiên mới. Đọc CLAUDE.md, AGENTS.md, MAP.md, PLAN.md, CONTRACT_STATUS.md và 10 dòng cuối session-log.md.
-Tôi đã commit T-18 và T-19 . Note khác xíu : Bạn hãy analyze lại các T nào đã xong , G1 chốt chưa và T-xx tiếp theo nên thực hiện bằng skill implement-task nha. hãy chốt chỗ này trước khi bắt đầu implements T-xx nha!
+Tôi đã commit T-24 ( End gate 2 ) . Hãy tiếp tục hiện thực T-34 tiếp theo nên thực hiện bằng skill implement-task nha. 
 Nếu task cần Opus (T-07a, T-17, nhãn eval T-24) mà phiên đang Sonnet thì dừng và nhắc tôi /model.
 Task chạm contract PENDING thì dùng stub + marker, KHÔNG tự chốt. Nháp thì để trong SANDBOX.
 Cuối task: gọi code-reviewer review diff, rồi cho tôi xem diff + kết quả test. Chưa commit.
+Tiếp tục triển khai T-34 của FraudWeave.
+
+Tôi đã hoàn thành Data Curation và chuẩn bị dataset tại thư mục `FraudWeave_T34_Dataset_v1.0_Handoff`.
+
+Dataset bao gồm:
+- 62 cặp STK + VietQR.
+- 42 Organization Profiles.
+- 150 Organization Aliases.
+- 20 Bank Identity Profiles.
+- Bank Directory, Source Manifest và Validation Report.
+- HANDOFF.md chứa đặc tả tích hợp.
+
+Yêu cầu:
+
+1. Đọc toàn bộ HANDOFF.md, README.md và các file JSON liên quan.
+2. Đối chiếu với HARNESS, PLAN, SPEC, CONTRACT_STATUS, decisions và source code hiện tại.
+3. Audit tính tương thích với Organization Registry Schema, K04 Policy, Bank BIN Directory, fw_common normalization, HMAC Recipient Key và VietQR Parser.
+4. Xác định mapping dữ liệu, những điểm chưa tương thích và phương án xử lý.
+5. Không tự research thêm STK, không tự thay đổi dữ liệu gốc, không tự gán verified_at, không tự thay đổi Policy Engine.
+6. Ngày công bố và thời hạn hiệu lực không phải điều kiện bắt buộc đối với dataset bàn giao.
+7. Không kích hoạt tài khoản chưa được phê duyệt thành official recipient có khả năng tạo verdict Xanh.
+8. Đề xuất kế hoạch hoàn thành các subtask T-34 còn lại, bao gồm Registry Importer, Integration, Validation và Regression Testing.
+9. Cập nhật HARNESS theo workflow hiện tại sau khi các quyết định được duyệt.
+
+Trước mắt, thực hiện audit và trình bày implementation plan để tôi review. Chưa tiến hành thay đổi source code.
 
 
 Lệnh khi bật claude code : 
 cd "C:\Users\Dell\Downloads\MomoTechDay\Implements\Agent Workspace"
 
-claude --resume b4857841-9b0a-4ea2-b234-1fa53109554a --add-dir "C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo"
+claude --resume fdf8114c-6eab-4ee4-adfb-4456aedc87ca --add-dir "C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo" --add-dir C:\Users\Dell\Downloads\MomoTechDay\Implements\Data_staging
