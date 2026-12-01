@@ -22,7 +22,7 @@
 | T-06 | 12 file golden fixture (11 ca contract + A4, D-040) (request + expected) + `contracts/CONTRACT_STATUS.md` bản sao | `contracts/fixtures/transfer/*.json`, `contracts/CONTRACT_STATUS.md` | `tests/contract/test_fixtures_schema.py`: mọi fixture parse được bằng models | T-05 | done |
 | T-06b | *(Tuỳ chọn)* `mock_server.py`: FastAPI trả response từ fixture theo request, để TV2 code UI trước khi có API thật | `scripts/mock_server.py` | `tests/contract/test_mock_server.py`: mỗi golden request trả đúng expected | T-06 | todo |
 | T-06c | **Gửi contract + fixtures cho TV1/TV2** (khoảng 26–27/11), dùng skill `handoff-note`: models, OpenAPI, 11 golden, câu hỏi K06–K10 **Kèm (D-035…D-040, proposed):** bảng K04 v2, C3/C6/C7–C9, `contradictions[]` effective, fixture forbidden + golden A4, D-032/D-033. | — (HARNESS `deliverables/handoff/`) | 2 ghi chú bàn giao (TV1, TV2) có trong `deliverables/handoff/`; TV3 xác nhận đã gửi | T-06 (T-06b nếu có) | done |
-| T-06d | **Họp chốt K06–K10 trước 30/11** với TV1/TV2; agent soạn agenda từ `CONTRACT_STATUS.md`, TV3 chủ trì, sau họp cập nhật trạng thái K và `decisions.md` | — (HARNESS) | Biên bản trong `deliverables/`; mỗi K06–K10 có trạng thái mới hoặc lý do còn PENDING | T-06c | manual |
+| T-06d | **Họp chốt K06–K10 trước 30/11** với TV1/TV2; agent soạn agenda từ `CONTRACT_STATUS.md`, TV3 chủ trì, sau họp cập nhật trạng thái K và `decisions.md` | — (HARNESS) | Biên bản trong `deliverables/`; mỗi K06–K10 có trạng thái mới hoặc lý do còn PENDING | T-06c | manual (01/12: audit chéo TV2 + 4 deliverable; TV3 chốt phần của mình D-077…D-083; chờ TV1/TV2 xác nhận, xem `deliverables/2026-12-01-t06d-open-decisions.md`) |
 
 ## Giai đoạn 1 — fw_common + DB + transfer-risk → Gate G1 (26–29/11)
 
@@ -59,12 +59,26 @@
 
 | ID | Mô tả | File trong REPO | Test chứng minh xong | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| T-26 | Screening cache in-memory TTL 30 phút + resolve `screening_id`, `screening_expired` (**stub trước** K07, K08) | `src/fw/integrations/guardian_adapter.py`, `src/fw/safetransfer/claim_providers.py` | `tests/unit/test_screening_cache.py` (hết hạn, không tồn tại, thắng `claim_context`) | T-18 | todo |
-| T-27 | Adapter evidence từ Guardian / mod confirm / nút Báo cáo (**stub trước** K06) | `src/fw/integrations/guardian_adapter.py` | `tests/contract/test_guardian_evidence_adapter.py` | T-21 | todo |
+| T-37 | **Shared Discord Identity Helper + fixture I01** (D-078): `guild_hash`, `member_hash` (anchor + `set_by_hash`), `reporter_hash` cho luồng 2/3; HMAC-SHA256 với `FW_IDENTITY_HMAC_KEY`, tách domain, canonicalization tất định; output khớp validator hiện có (`g_`/`m_`/`r_`); không đổi `recipient_key`, OpenAPI, pattern; backend không đòi khoá; handoff TV2 + đặc tả TV1 (`channel_hash`/`sender_hash` chỉ đặc tả). Opus plan/review, Sonnet implement (D-083). Nhánh `tv3/identity-helper` từ `c7c4469` (TV3 tạo) | `src/fw/common/identity.py`, `contracts/fixtures/identity/i01_vectors.json`, `.env.example` | `tests/unit/test_identity.py`, `tests/contract/test_identity_fixtures.py` (tính lại độc lập bằng `hmac` chuẩn) | T-08 | todo (plan chờ TV3 duyệt) |
+| T-26 | Screening cache in-memory TTL 30 phút + resolve `screening_id`, `screening_expired` (**stub trước** K07, K08). Bổ sung D-081: ID opaque CSPRNG, dùng lại trong TTL, không gia hạn khi đọc, **N2: entry lưu mode, không dùng chéo demo/live**; producer/interface ghi cache chờ TV1 | `src/fw/integrations/guardian_adapter.py`, `src/fw/safetransfer/claim_providers.py` | `tests/unit/test_screening_cache.py` (hết hạn, không tồn tại, thắng `claim_context`, không gia hạn khi đọc, sai mode → `screening_expired`) | T-18 | todo (sau T-37; phần ghi cache blocked TV1) |
+| T-27 | Adapter evidence mod confirm / nút Báo cáo (**stub trước** K06; D-080): grant `mod_confirmed` cho client được phép, tương thích `reporter_hash` (T-37), **N1: từ chối source khác `simulation` cho STK dải `999000`** (đổi hành vi K05, 4 bước contract-pending), audit tác động demo; không `confirmation_id`, không retract API (D-079); Guardian chỉ `evidence_candidate`, không tự verified | `src/fw/evidence/ingestion.py`, `src/fw/integrations/` (nếu cần adapter) | `tests/contract/test_guardian_evidence_adapter.py`, test N1 trong `tests/unit/test_ingestion.py` | T-21, T-37 | todo (sau T-37 và Stage 3 K09) |
 | T-28 | Bàn giao lần 2 cho TV1/TV2: API thật + `fw_common` đã chạy được (TV1 import và chạy normalize fixtures trong CI; TV2 chuyển từ mock sang API thật); cập nhật theo kết quả T-06d | — (HARNESS `deliverables/handoff/`) | TV1/TV2 xác nhận đã nhận và chạy được | T-20, T-22, T-06d | todo |
-| T-29 | Nhận `screening_id` từ nút "Chuyển khoản" trên web Check (**stub trước** K10) | `web/safetransfer-check/index.html` | `tests/unit/test_web_static.py` mở rộng | T-23, T-26 | todo |
-| T-30 | E2E: Discord message → cảnh báo → "Chuyển khoản" → verdict Đỏ, dùng adapter thật thay stub | `tests/contract/test_e2e_guardian_flow.py`, `docs/` | Test E2E pass → **Gate G2** | T-26–T-29, K06–K10 | blocked-pending |
-| T-31 | Chốt stack chung (một app hay hai process), mount router `/v1/screen` của TV1 | `src/fw/api/main.py` | App khởi động với router TV1 | K08, K11 | blocked-pending |
+| T-29 | Nhận `screening_id` từ nút "Chuyển khoản" trên web Check (**stub trước** K10). Đích là trang Check `/web`, không có simulator riêng (D-077); cơ chế chuyển (`#sid=` là đề xuất mặc định) chờ TV1/TV2 (D-081); không bao giờ Xanh từ ID không hợp lệ, có lối kiểm tra thủ công | `web/safetransfer-check/{index.html,app.js}`, `src/fw/api/web_models.py`, `routers/web.py` | `tests/unit/test_web_static.py` mở rộng | T-23, T-26 | todo (chỉ phần độc lập; cơ chế chuyển blocked K10) |
+| T-30 | E2E: Discord message → cảnh báo → "Chuyển khoản" (mở `/web`) → verdict Đỏ, dùng adapter thật thay stub; chạy demo mode | `tests/contract/test_e2e_guardian_flow.py`, `docs/` | Test E2E pass → **Gate G2** | T-26–T-29, T-37, K06–K10 | blocked-pending |
+| T-31 | Chốt stack chung (một app hay hai process), mount router `/v1/screen` của TV1. **K11 + tách traffic/API key/process PENDING OWNER (D-079(4))**: giữ một backend process, không mở task tách backend tới khi TV3 duyệt | `src/fw/api/main.py` | App khởi động với router TV1 | K08, K11 | blocked-pending |
+
+**Ma trận phụ thuộc Giai đoạn 3 (01/12, D-077…D-083).** Thứ tự TV3 làm: T-37 → nghiệm thu → Stage 3 K09 hardening (D-082, chưa có ID task riêng, làm trong phạm vi K09 đã duyệt) → T-27 (gồm N1) → T-26/T-29 phần độc lập (gồm N2).
+
+| Task | TV3 làm được ngay | Chờ ai | Contract |
+| --- | --- | --- | --- |
+| T-37 | Toàn bộ | — (TV2/TV1 chạy I01 để xác nhận tương thích chéo) | K01 |
+| K09 hardening | Validation rỗng + test | TV2 xác nhận E2E quyền admin | K09 |
+| T-27 | Grant, N1, test | TV2 (UX, `reporter_hash`), TV1 (evidence candidate) | K05, K06 |
+| T-26 | Mode isolation, vòng đời ID | TV1 (producer, interface ghi, schema) | K07 |
+| T-29 | Phần đọc ID ở web, fallback | TV1/TV2 (cơ chế chuyển) | K10 |
+| T-28 | Sau T-06d | TV1/TV2 | — |
+| T-30 | — | TV1 router, TV2 adapter, môi trường demo | K01, K06–K10 |
+| T-31 | — | TV1 (K08, K11) | K08, K11 |
 
 ## Giai đoạn 4 — Hardening → Gate G3 (5–9/12)
 

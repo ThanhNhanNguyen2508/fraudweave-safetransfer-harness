@@ -1,6 +1,6 @@
 # MAP — bản đồ 3 thư mục
 
-> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-12-01 (phiên 22). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
+> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-12-01 (phiên 23, T-06d phía TV3). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
 > Gốc: `C:\Users\Dell\Downloads\MomoTechDay\Implements\`
 
 ## Tìm / lưu thông tin ở đâu
@@ -27,7 +27,7 @@
 
 ## 1. HARNESS — `Agent Workspace\`
 
-Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commit gần nhất `cf701f5`, 29/11). Gồm 3 tầng: nền tảng (AGENTS/CLAUDE/MAP/context/deliverables/sources), vận hành (SPEC/PLAN/CONTRACT_STATUS/.claude), đồng bộ và song song (git, git-workflow, codex-inbox).
+Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commit gần nhất `e508d86`, 01/12). Gồm 3 tầng: nền tảng (AGENTS/CLAUDE/MAP/context/deliverables/sources), vận hành (SPEC/PLAN/CONTRACT_STATUS/.claude), đồng bộ và song song (git, git-workflow, codex-inbox).
 
 | Đường dẫn | Nội dung |
 | --- | --- |
@@ -43,11 +43,11 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `.claude/settings.json` | additionalDirectories (REPO, SANDBOX, worktrees), allow lệnh an toàn, ask reset/clean/xoá, **deny** `git add/commit/push`, `gh`, đọc/sửa `.env`, sửa `sources/` |
 | `.claude/rules/folder-placement.md` | File nào đặt ở HARNESS / REPO / SANDBOX |
 | `.claude/rules/contract-pending.md` | Cách làm với PENDING / DRAFT-TV3 / FROZEN, định dạng marker |
-| `.claude/rules/privacy-security.md` | Cái gì không bao giờ lưu, secrets, dữ liệu synthetic |
+| `.claude/rules/privacy-security.md` | Cái gì không bao giờ lưu, secrets (gồm `FW_IDENTITY_HMAC_KEY`, D-078), hash định danh Discord, dữ liệu synthetic |
 | `.claude/rules/coding-standards.md` | Python 3.11, FastAPI, Pydantic v2, ruff, pytest, type hints |
 | `.claude/rules/definition-of-done.md` | Điều kiện để task được đánh `done` |
 | `.claude/rules/git-permissions.md` | Agent chỉ được `git status/diff/log`; không add/commit/push/gh (D-017) |
-| `.claude/rules/model-routing.md` | Phân vai Sonnet/Opus, task rủi ro cao, không tự đổi model (D-030) |
+| `.claude/rules/model-routing.md` | Phân vai Sonnet/Opus, task rủi ro cao, không tự đổi model (D-030); vòng Opus plan → Sonnet subagent implement → Opus review/verify (D-083) |
 | `.claude/skills/implement-task/SKILL.md` | Quy trình làm một task T-xx |
 | `.claude/skills/contract-audit/SKILL.md` | Đối chiếu marker PENDING trong REPO với CONTRACT_STATUS |
 | `.claude/skills/add-golden-case/SKILL.md` | Thêm golden case (fixture + seed + test) |
@@ -57,7 +57,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `.claude/agents/code-reviewer.md` | Subagent review chỉ đọc |
 | `.claude/agents/contract-auditor.md` | Subagent kiểm tra contract trước gate, chỉ đọc |
 | `context/decisions.md` | Log quyết định D-001…, có ngày, lý do, người quyết |
-| `context/team-and-ownership.md` | Thành viên, module TV3 sở hữu, điểm giao với TV1/TV2 |
+| `context/team-and-ownership.md` | Thành viên (TV1 Dũng, TV2 Vinh), module TV3 sở hữu, ba luồng nghiệp vụ (D-077), điểm giao với TV1/TV2 |
 | `context/glossary.md` | Thuật ngữ: Claim, C1–C9, verdict, recipient_key, tier, evidence... |
 | `context/git-workflow.md` | Branch/commit REPO, .gitignore đề xuất, checklist push, quy tắc worktree, chép .env, đồng bộ máy |
 | `deliverables/session-log.md` | Nhật ký phiên (append ở cuối) |
@@ -69,6 +69,11 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/2026-11-29-fraud-dataset-v1-research-plan.md` | Research và kế hoạch Vietnam Fraud Intelligence Dataset v1 (bản 3, TV3 duyệt có điều kiện): nguồn, ứng viên, audit, policy `official_accounts_complete` + `valid_from/valid_until`, VA/C3, importer, demo D1–D7, đề xuất PLAN/decision/acceptance (mục 14 thắng khi mâu thuẫn; chưa vào PLAN) |
 | `deliverables/2026-11-29-contract-pack-tv1-tv2-g1-g2.md` | Gói contract K01–K12 + quy ước chung cho TV1/TV2 từ G1 đến G2 (giả định họ chưa nhận gì): cần chốt gì, TV3 đã có gì, ai xác nhận, hạn, danh sách handoff, mẫu biên bản T-06d |
 | `deliverables/2026-12-01-t34c-import-and-demo-checklist.md` | T-34-C: lệnh validate/import (dry-run, `--apply`, chạy lại idempotent) trên DB demo, 13 ca demo/nghiệm thu (D1–D10: Xanh tài khoản đã duyệt, Đỏ C2 mạo danh, Xám không claim, Vàng org chưa vào registry, 422 BIN chưa hỗ trợ/STK sai, live mode), limitation phải nói khi demo; không có STK thật |
+| `deliverables/2026-12-01-tv2-cross-repo-contract-audit.md` | Audit chéo TV2 (`e8dcd86`) ↔ TV3 (`c7c4469`) K01–K12: hiện trạng TV2, ma trận phân loại, bằng chứng file:dòng, mismatch ngữ nghĩa M1–M5, blocker (test TV2 chưa chạy) |
+| `deliverables/2026-12-01-k01-k12-tv3-owner-response.md` | Bản nháp phản hồi TV3 cho phiếu `docs/contract-confirmation-request.md` của TV2, tách [ĐÃ XÁC MINH] / [CẦN TV3 DUYỆT]; TV3 chưa ký |
+| `deliverables/2026-12-01-t37-identity-helper-plan.md` | Kế hoạch T-37 (chờ TV3 duyệt, cũng là brief giao Sonnet): phạm vi/cấm, khoá `FW_IDENTITY_HMAC_KEY`, canonical Discord ID, công thức `g_`/`m_`/`r_`, đặc tả `channel_hash`/`sender_hash`, fixture I01, 12 nhóm test, lệnh nghiệm thu `--basetemp`, điều phối Opus→Sonnet |
+| `deliverables/2026-12-01-t06d-open-decisions.md` | Câu hỏi **còn mở** sau D-077…D-083, chia TV1/TV2/chung, P0–P2, mặc định đề xuất + phương án + đánh đổi; bảng tra cứu câu TV3 đã trả lời |
+| `deliverables/2026-12-01-contract-freeze-proposal.md` | Đề xuất freeze K01–K12: schema/hằng số (identity K01, K02 upload, K07/K10 `scr_` + fragment), bảng phê duyệt, AT-01..AT-12, ma trận T-26..T-31 (+ đề xuất T-37/T-38), đường găng G2 |
 | `deliverables/2026-11-29-t24-eval-acceptance.md` | Biên bản nghiệm thu T-24: baseline r1 98,8% (FAIL) và post-fix r2 165/165 tách riêng, full regression 1805 pass, nguồn gốc nhãn, giới hạn |
 | `deliverables/2026-11-29-t24-eval-baseline-and-rca.md` | T-24: baseline eval lần đầu trên Postgres (98,8%, Xanh sai EV-131, Đỏ sai EV-041) và phân tích nguyên nhân, phương án sửa, decision D-070/D-071 đề xuất |
 | `deliverables/t23-manual-check.md` | Checklist kiểm tay trang SafeTransfer Check (G2 Xanh, R3 Đỏ, live cách ly, đổi input, lỗi hệ thống); TV3 chạy và ghi lại |
@@ -90,7 +95,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 
 ## 2. REPO — `Source code-SafeTransfer\FraudWaveAI-Momo\`
 
-Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Working tree đang ở nhánh `tv3/dataset-registry-import` (TV3 tạo 01/12 từ `main` = `69eaa9e`, T-24) [ĐÃ XÁC MINH 01/12]; nhánh này có T-34-A1/A3 (package `fraudweave.dataset`, 2 script, 4 file test) **chưa commit**, đã pass Postgres (D-075). Các task trước đã commit trên chuỗi nhánh `tv3/*`.
+Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Working tree đang ở nhánh `tv3/dataset-registry-import` = `c7c4469` (T-34-A1/A3, D-075; tạo từ `main` = `69eaa9e`) [ĐÃ XÁC MINH 01/12], chưa merge qua PR. Các task trước đã commit trên chuỗi nhánh `tv3/*`.
 
 | Đường dẫn | Nội dung |
 | --- | --- |
@@ -195,7 +200,7 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `tests/contract/test_normalize_fixtures.py` | T-13: tính lại key bằng `hmac` thư viện chuẩn (không dùng `hashing.py`), chạy `normalize_manual_recipient` + `parse_vietqr` trên từng input |
 | `.gitkeep` | `src/fraudweave/integrations` (chưa dùng); `tests/golden/.gitkeep` còn sót dù thư mục đã có test (dọn khi tiện) |
 
-Chưa có (theo PLAN): `.worktreeinclude`, `scripts/new_worktree.ps1`, `check_prepush.ps1` (T-04b).
+Chưa có (theo PLAN): `.worktreeinclude`, `scripts/new_worktree.ps1`, `check_prepush.ps1` (T-04b); `src/fraudweave/common/identity.py`, `contracts/fixtures/identity/i01_vectors.json`, `tests/unit/test_identity.py`, `tests/contract/test_identity_fixtures.py` (T-37, plan chờ TV3 duyệt, nhánh dự kiến `tv3/identity-helper` từ `c7c4469`).
 
 ## 3. SANDBOX — `Test-for-agent\`
 

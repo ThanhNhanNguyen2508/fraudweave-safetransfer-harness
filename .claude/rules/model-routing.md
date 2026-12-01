@@ -11,6 +11,13 @@
 - `.claude/agents/code-reviewer.md` và `contract-auditor.md` có `model: opus` trong frontmatter.
 - Skill `implement-task` kết thúc bằng bước gọi `code-reviewer` review diff, **rồi mới** báo TV3.
 
+## Điều phối Opus → Sonnet (D-083, làm rõ D-030)
+- Vòng: **Opus plan → Sonnet implement → Opus review độc lập → Sonnet sửa → Opus verify → TV3 nghiệm thu.**
+- Phiên Opus điều phối: giao task cụ thể (file, interface, test, tiêu chí nghiệm thu, điều cấm) cho subagent `model: sonnet` (Agent tool), rồi tự review code và test. Self-review của Sonnet không tính là review độc lập.
+- Sonnet không mở rộng phạm vi, không đổi kiến trúc, không sửa tiêu chí nghiệm thu để test pass, không tự đánh dấu done.
+- Không giao được cho Sonnet thì đưa TV3 lệnh/quy trình đổi model; **không tuyên bố đã dùng Sonnet khi chưa thật sự chạy bằng Sonnet**.
+- Gặp xung đột contract, rủi ro privacy, vấn đề kiến trúc hoặc ngoài phạm vi: dừng, báo TV3.
+
 ## Agent không tự đổi model của phiên
 - Không có cách (và không được cố) đổi model của phiên đang chạy. Chỉ TV3 đổi bằng `/model`.
 - Nếu task cần Opus (bảng trên) mà phiên đang Sonnet: **dừng trước khi bắt đầu**, nhắc TV3: "Task này cần Opus, hãy chạy `/model` rồi báo tôi." Không tự làm tiếp bằng Sonnet.

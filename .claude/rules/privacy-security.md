@@ -7,11 +7,12 @@
 
 ## Chỉ được lưu
 - `recipient_key` (HMAC-SHA256 với `FW_HMAC_KEY`), `account_masked` (4 số cuối), `amount_band`.
-- Hash có salt: `guild_hash`, `sender_hash`, `member_hash`, `reporter_hash`.
+- Hash định danh Discord (HMAC-SHA256 với `FW_IDENTITY_HMAC_KEY`, D-078): `guild_hash`, `channel_hash`, `member_hash` (cũng dùng cho `set_by_hash`), `sender_hash` (tương thích member identity), `reporter_hash`. Không phải credential xác thực; `reporter_hash` chỉ dùng cho evidence, không công khai.
 - Audit log: `request_id`, `recipient_key`, verdict, reason codes, `policy_version`, latency. Không có định danh thô.
 
 ## Secrets
 - `FW_HMAC_KEY`, `DATABASE_URL`, `API_KEYS` chỉ nằm trong `REPO/.env` (không commit). `.env.example` chỉ chứa placeholder.
+- `FW_IDENTITY_HMAC_KEY` (D-078): khoá riêng, **khác** `FW_HMAC_KEY`; chỉ cấp cho service cần sinh định danh Discord (bot TV2; TV1 nếu tự sinh định danh cần đối chiếu), không cấp cho service chỉ đọc hash (backend TV3 không cần). Không commit, ngẫu nhiên đủ mạnh, ổn định suốt vòng đời dữ liệu demo; xoay chỉ khi có migration hoặc reset dữ liệu có kiểm soát (thay wording "salt rotated per deploy" của contract §8). Test chỉ dùng khoá giả synthetic.
 - Agent **không đọc, không in** `.env` hay giá trị secret ra log, chat, test output hay file khác. Test dùng key giả trong fixture/conftest.
 - `.env.example` (và `.sample` / `.template` / `.dist`) là template **không chứa secret**: agent được tạo, sửa, đọc. Hook toàn cục `gsd-secret-read-guard` chặn mọi lệnh đọc `.env` / `.env.<suffix>` khác. Không tìm cách lách hook (D-015).
 - Commit dùng email noreply của GitHub (D-016), không dùng email cá nhân.
