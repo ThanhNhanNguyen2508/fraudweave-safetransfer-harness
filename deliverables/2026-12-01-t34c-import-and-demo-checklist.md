@@ -78,3 +78,31 @@ Lưu ý:
 
 - Điền cột "Kết quả", báo agent để ghi nghiệm thu T-34-C.
 - Còn lại của T-34-C: handoff TV1/TV2 về registry thật và closed-world (claim từ tin nhắn phải khớp alias; copy UI cho Đỏ C2 khi org thật). Sau đó đến T-36 (demo script).
+
+## 6. Phần còn thiếu của T-34-C và cách chạy D10 live (phiên 24)
+
+Còn hai tiêu chí chưa có bằng chứng; **agent không chạy được** (cần `FW_HMAC_KEY` thật, DB demo, trình duyệt). Không có code nào cần viết thêm: Postgres test của importer đã phủ Xanh / Đỏ C2 ở cả demo và live (`tests/unit/test_dataset_importer.py`, tham số `mode`), D10 là kiểm tay trên trang thật.
+
+**A0. Test dữ liệu thật bị skip (ghi nhận 01/12).** `tests/unit/test_dataset_validate_script.py:140` skip khi chưa có `FW_DATASET_STAGING`; đây là 1 trong 4 skip của full regression T-26 (2073 pass). Đặt biến như mục 1 rồi chạy `uv run pytest tests/unit/test_dataset_validate_script.py -q`; mong đợi test đó chạy và pass (số đếm, không in dữ liệu). Ghi kết quả vào mục A.
+
+**A. Output import (mục 1).** Chạy lại đúng 6 lệnh, riêng bước `--apply` lần 2 là an toàn (idempotent). Dán nguyên văn output (chỉ có số đếm và `record_id`, không STK) vào cột "Kết quả" mục 1. Nếu DB đã import rồi: chỉ cần `dataset_validate --check-db`, dry run và `--apply` lần 2 (mong đợi `created=0, unchanged=40 / 62`).
+
+**B. D10 live.** Dùng cùng DB và cùng `FW_HMAC_KEY` với bước import.
+
+```powershell
+# dừng uvicorn demo (Ctrl+C), rồi:
+$env:FW_WEB_MODE = "live"
+uv run uvicorn fraudweave.api.main:app --no-access-log --no-proxy-headers   # http://localhost:8000/web
+```
+
+| Bước | Đầu vào | Claim | Mong đợi ở live |
+| --- | --- | --- | --- |
+| 1 | Kiểm trang hiển thị chế độ live (không còn nhãn demo) | | ghi lại nhãn nhìn thấy |
+| 2 | Upload `T34-065.png` (D1) | Quỹ Hy vọng | **Xanh**, `matches_official_account`; không có `demo_data_used` |
+| 3 | Nhập tay VCB `9990000000099` (D2b) | RMIT Việt Nam | **Đỏ**, C2 (org thật dùng ở live, D-073(7)); không có C3 (mock chỉ ở demo) |
+| 4 | Ca mẫu G2 trên trang (D9) | claim synthetic | **không Xanh** (org/nhóm synthetic không tồn tại ở live, T-22a) |
+| 5 | Upload `T34-065.png` | `EVN-demo` | **Vàng**, `org_not_in_registry` (claim synthetic không resolve ở live) |
+
+Ghi vào cột "Kết quả" của dòng D10 (mục 3): PASS/FAIL từng bước, nhãn trang ở bước 1, ngày giờ. Bước 3 không có C3 và bước 4 không Xanh là điểm khác với demo; nếu khác mong đợi, dừng và báo nguyên văn (có thể là lỗi cách ly live, ưu tiên cao).
+
+Sau khi TV3 báo A và B: agent ghi D-092 (nghiệm thu T-34-C), chuyển T-34-C sang `done`, mở T-36(a).

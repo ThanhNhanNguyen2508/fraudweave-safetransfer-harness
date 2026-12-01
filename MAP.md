@@ -166,6 +166,7 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `data/mock/name_inquiry.json` | Name inquiry mock: 5 tài khoản synthetic (STK `999000…`) → `holder_type`; không có trong file = `unknown` (T-18) |
 | `src/fraudweave/safetransfer/name_inquiry_mock.py` | `NameInquiryMock.from_file` (pydantic, tính key trong bộ nhớ), `UNKNOWN_HOLDER` (T-18) |
 | `src/fraudweave/safetransfer/claim_providers.py` | `resolve_declared_claim`, `resolve_claim` (screening_id thắng, lạ/hết hạn → bỏ qua + `screening_expired`), `InMemoryScreeningCache` stub K07 (T-18) |
+| `tests/unit/test_screening_cache.py` | T-26 (D-081, N2): vòng đời cache (TTL, không gia hạn khi đọc, dùng lại), entry theo mode (sai mode = ID lạ, không evict), copy sâu, dọn hết hạn; 3 test `resolve_claim` cần Postgres. `claim_providers.py`: `put`/`get` có `mode` bắt buộc |
 | `src/fraudweave/safetransfer/service.py` | `TransferRiskService.assess`: normalise → claim → evidence → name inquiry → `decide` → response + audit; lỗi DB = `ApiError` 503 (T-19) |
 | `src/fraudweave/config.py` | `Settings.from_env` (DATABASE_URL, FW_HMAC_KEY, API_KEYS, FW_NAME_INQUIRY_FILE tuỳ chọn), `parse_api_keys`, `client_for_key` so sánh hằng thời gian; secret không hiện trong repr (T-19) |
 | `src/fraudweave/api/deps.py`, `routers/transfer.py` | `require_api_key` (`X-API-Key`), `get_service` dựng lười (thiếu cấu hình = 500, không có verdict), `POST /v1/transfer-risk`; `api/main.py` có `create_app(settings, service)` (T-19); từ T-21 `deps.py` có `get_evidence_service` và engine dùng chung cho hai service |
@@ -215,6 +216,7 @@ Hiện trống. Mỗi thử nghiệm là một thư mục `YYYY-MM-DD-<slug>/` c
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| `2026-12-01-t26-mutants/` | Script mutation T-26 trên bản sao REPO: 4 mutant của screening cache (bỏ kiểm mode, gia hạn khi đọc, chia sẻ context, evict khi sai mode); không cần DB; agent đã chạy 4/4 killed |
 | `2026-11-29-t24-eval-authoring/` | Script sinh ca/dữ liệu eval T-24, gộp nhãn L1/L2, dựng `labels.json` theo phân xử TV3, đối chiếu độc lập nhãn–dữ liệu (`check_labels.py`, tự cài quy tắc theo đặc tả); không chạy policy |
 | `2026-11-29-t24-labeling/` | Gói đầu vào cho labeler (`packet/`), nhãn `L1/`, `L2/`, `agreement.json`, `adjudication.md`, `labels.draft.json`; chờ TV3 phân xử |
 | `2026-11-28-t23-mutants/` | Script mutation T-23: 45 mutant của guard (Origin, Host), giới hạn body, mode, giới hạn, visitor id, CSP, config; không cần DB; agent đã chạy |
