@@ -1,6 +1,6 @@
 # Handoff TV2 (+ TV1 đọc registry) — `PUT /v1/groups/{guild_hash}/trust` và `GET /v1/registry/orgs` (K09) · 2026-11-28
 
-> **Cập nhật 2026-12-01 (D-078, D-079, D-082):** TV3 giữ thay toàn bộ và giới hạn 20 anchor / 10 tài khoản; **sắp từ chối `payment_policy=declared_accounts_only` khi `declared_fund_accounts` rỗng** (chưa code, báo lại khi xong); `none` + rỗng vẫn nhận. `guild_hash`, `member_hash`, `set_by_hash` sẽ sinh bằng helper định danh T-37 (khoá `FW_IDENTITY_HMAC_KEY`, `member_hash` theo guild). Anchor resolution hoãn. TV2 cần: kiểm quyền Administrator, hiện rõ cấu hình sẽ bị thay toàn bộ và xác nhận trước khi ghi. K09 vẫn PENDING.
+> **Cập nhật 2026-12-01 (D-078, D-079, D-082):** TV3 giữ thay toàn bộ và giới hạn 20 anchor / 10 tài khoản; **từ chối `payment_policy=declared_accounts_only` khi `declared_fund_accounts` rỗng → 400 `bad_request`** (T-22b đã nghiệm thu D-089, nhánh `tv3/group-trust-hardening`; bot nên kiểm trước khi gửi; AT-05 phía TV2 chưa chạy); `none` + rỗng vẫn nhận. `guild_hash`, `member_hash`, `set_by_hash` sẽ sinh bằng helper định danh T-37 (khoá `FW_IDENTITY_HMAC_KEY`, `member_hash` theo guild). Anchor resolution hoãn. TV2 cần: kiểm quyền Administrator, hiện rõ cấu hình sẽ bị thay toàn bộ và xác nhận trước khi ghi. K09 vẫn PENDING.
 
 ## Tóm tắt
 - TV3 đã làm xong hai endpoint. **Chưa commit** (nhánh `tv3/group-trust-registry-api`) và **T-22 đã nghiệm thu PASS** (TV3, 28/11): PostgreSQL full regression 1392 pass, test tranh chấp khoá mới 1 pass [ĐÃ XÁC MINH].
