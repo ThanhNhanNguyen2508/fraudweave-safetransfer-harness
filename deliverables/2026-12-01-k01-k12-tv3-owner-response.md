@@ -10,7 +10,7 @@
 ## Cập nhật sau quyết định TV3 (D-077…D-083, 01/12)
 
 Phần TV3 đã chốt thay cho các ý [CẦN TV3 DUYỆT] bên dưới; chỗ nào mâu thuẫn thì mục này thắng. Phiếu vẫn là **bản nháp chưa ký** gửi TV2.
-- **K01:** TV3 duyệt helper định danh (D-078): HMAC-SHA256, khoá **`FW_IDENTITY_HMAC_KEY`** (không phải `FW_ID_HMAC_KEY`), không xoay; `member_hash` theo guild, `reporter_hash` toàn deployment; `sender_hash` phải tương thích member identity, cách làm chờ TV1/TV2 (không còn đề xuất "bỏ `s_`"). TV3 viết helper + I01 ở T-37; TV2 cần đổi chữ ký `member_hash` thành `(guild_id, user_id)` và chạy I01.
+- **K01:** TV3 duyệt helper định danh (D-078): HMAC-SHA256, khoá **`FW_IDENTITY_HMAC_KEY`** (không phải `FW_ID_HMAC_KEY`), không xoay; `member_hash` theo guild, `reporter_hash` toàn deployment; `sender_hash` phải tương thích member identity, cách làm chờ TV1/TV2 (không còn đề xuất "bỏ `s_`"). TV3 viết helper + IH01 ở T-37; TV2 cần đổi chữ ký `member_hash` thành `(guild_id, user_id)` và chạy IH01.
 - **K02/K03:** giữ như dưới. Mọi acceptance chạy demo mode (D-077(5)).
 - **K05/K06:** D-080 (TV3 duyệt): `mod_confirmed` chỉ cho client được phép; kết quả AI không tự thành verified; thêm N1 (STK dải `999000` chỉ nhận `simulation`, sẽ làm ở T-27). Retract API và `confirmation_id` **hoãn** (D-079).
 - **K07/K10:** D-081: vòng đời `screening_id` TV3 duyệt; `#sid=` vẫn là đề xuất; đích là `/web`, **không có Banking Simulator riêng** (D-077).
@@ -27,10 +27,10 @@ Phần TV3 đã chốt thay cho các ý [CẦN TV3 DUYỆT] bên dưới; chỗ 
   - `member_hash(guild_id, user_id)` → `m_` + 32 hex (**có `guild_id`**: cùng người ở hai server cho hai hash khác nhau)
   - `reporter_hash(user_id)` → `r_` + 32 hex (toàn cục, để đếm người báo cáo khác nhau giữa các server)
   - `sender_hash`: **dùng chính `member_hash`** (cùng giá trị `m_`) để server resolve được anchor; bỏ `s_` (cần TV1 đồng ý vì nằm trong schema K08).
-  - Công thức: `HMAC_SHA256(FW_ID_HMAC_KEY, "fw-id:v1:<domain>:<id…>")`, ID là chuỗi số thập phân của snowflake, không số 0 đầu, > 0.
+  - Công thức: `HMAC_SHA256(FW_IDENTITY_HMAC_KEY, "fw-id:v1:<domain>:<id…>")`, ID là chuỗi số thập phân của snowflake, không số 0 đầu, > 0.
 - **Salt/domain separation, nơi giữ khoá** [CẦN TV3 DUYỆT]: khoá riêng `FW_IDENTITY_HMAC_KEY` (≥ 32 ký tự; tên chốt ở D-078), **khác** `FW_HMAC_KEY`. Chỉ process thấy Discord ID thô (bot TV2) cần khoá này; backend TV3 **không cần** (chỉ kiểm tiền tố). Khoá **không xoay trong thời gian thi** (lệch contract §8 "rotated per deploy", vì hash được lưu trong group trust và reporter).
 - **`reporter_hash`:** server chấp nhận thiếu (khi đó không đếm người báo cáo, không gia hạn TTL unverified) [ĐÃ XÁC MINH]. Đề xuất: TV2 gửi `reporter_hash` cho **cả** `user_report` và `mod_confirmed` sau khi có helper [CẦN TV3 DUYỆT].
-- **Import:** đề xuất TV3 phát hành module + fixture vector `contracts/fixtures/identity/i01_vectors.json` (khoá giả công khai); TV2 có thể vendor bản copy nhỏ hoặc import, nhưng **phải chạy vector trong CI** [CẦN TV3 DUYỆT]. Commit: chưa có.
+- **Import:** đề xuất TV3 phát hành module + fixture vector `contracts/fixtures/identity/ih01_identity_vectors.json` (khoá giả công khai); TV2 có thể vendor bản copy nhỏ hoặc import, nhưng **phải chạy vector trong CI** [CẦN TV3 DUYỆT]. Commit: chưa có.
 - **`recipient_key`:** TV2 không cần tính, server tính [ĐÃ XÁC MINH]. Không đổi công thức.
 - **Trạng thái:** `Còn mở` (TV3 quyết thuật toán ở T-06d; P0).
 - **Người xác nhận / ngày:** —

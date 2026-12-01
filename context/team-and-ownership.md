@@ -25,7 +25,7 @@ Ghi chú [ĐÃ XÁC MINH 25/11, TV3 xác nhận]: remote của REPO `github.com/
 | Name Inquiry mock | |
 | SafeTransfer engine: claim providers, policy, `POST /v1/transfer-risk` | K03, K04 |
 | Trang web tối giản **SafeTransfer Check** (HTML tĩnh do FastAPI phục vụ) | Để demo độc lập, và là **đích của nút Banking** từ Discord (D-077); không có simulator riêng trong MVP |
-| Shared Discord Identity Helper (`guild_hash`, `member_hash`, `reporter_hash`) + fixture I01 | T-37, D-078; phục vụ luồng 2 (evidence) và luồng 3 (`/setup`); TV2 dùng, TV1 tuân theo cùng đặc tả nếu tự sinh định danh cần đối chiếu |
+| Shared Discord Identity Helper (`guild_hash`, `member_hash`, `reporter_hash`) + fixture IH01 | T-37, D-078; phục vụ luồng 2 (evidence) và luồng 3 (`/setup`); TV2 dùng, TV1 tuân theo cùng đặc tả nếu tự sinh định danh cần đối chiếu |
 | FastAPI app shell, config, auth API key, logging, health | |
 | Golden fixtures, eval set, đo latency | |
 | Tích hợp end-to-end, demo script | TV3 chủ trì |
@@ -35,9 +35,9 @@ Ghi chú [ĐÃ XÁC MINH 25/11, TV3 xác nhận]: remote của REPO `github.com/
 | Với | Hạng mục contract | Hướng phụ thuộc |
 | --- | --- | --- |
 | TV1 | K01 (import `fw_common`), K06 (evidence từ Guardian), K07 (`ClaimContext` + `screening_id`), K08 (`/v1/screen`), K11 (stack) | TV1 dùng thư viện của TV3; TV3 đọc claim context từ TV1 |
-| TV2 | K01 (dùng identity helper + chạy I01), K02 (định dạng upload ảnh QR), K03 (trường UI cần hiển thị), K06 (mod confirm / nút Báo cáo), K09 (payload `/setup`), K10 (nút "Chuyển khoản" → trang Check `/web`, D-077), K11 | TV2 gọi API của TV3 và dùng fixtures của TV3 làm mock |
+| TV2 | K01 (dùng identity helper + chạy IH01), K02 (định dạng upload ảnh QR), K03 (trường UI cần hiển thị), K06 (mod confirm / nút Báo cáo), K09 (payload `/setup`), K10 (nút "Chuyển khoản" → trang Check `/web`, D-077), K11 | TV2 gọi API của TV3 và dùng fixtures của TV3 làm mock |
+| Cả nhóm | K04 (decision table: `amount_band`, group mismatch hard/soft), K12 (hosting) | |
 
 **Ba luồng nghiệp vụ (D-077):** (1) Guardian: bot TV2 → TV1 → TV3 (TV3 chỉ nhận `ClaimContext`/định danh đã xử lý, không nhận tin nhắn hay Discord ID thô); (2) Báo cáo/xác nhận moderator: bot TV2 → `POST /v1/evidence`; (3) Group Trust: `/setup` của bot TV2 → `PUT /v1/groups/{guild_hash}/trust`. Luồng 2 và 3 không bắt buộc qua Guardian.
-| Cả nhóm | K04 (decision table: `amount_band`, group mismatch hard/soft), K12 (hosting) | |
 
 Đánh đổi đã chấp nhận: khối lượng TV3 tăng. Cách giảm: UI tối giản, registry 10 tổ chức trước, auth chỉ dùng API key.

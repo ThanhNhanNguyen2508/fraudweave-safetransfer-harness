@@ -25,7 +25,7 @@
 
 | # | P | Câu hỏi | Mặc định đề xuất | Phương án khác | Đánh đổi |
 | --- | --- | --- | --- | --- | --- |
-| C1 | P0 | Dùng helper định danh T-37: import hay vendor; đổi `member_hash(user_id)` → `(guild_id, user_id)`; chạy I01 trong CI | Vendor bản stdlib nhỏ hoặc import, bắt buộc pass I01 | — | Không pass I01 thì không tích hợp được luồng 2/3 |
+| C1 | P0 | Dùng helper định danh T-37: import hay vendor; đổi `member_hash(user_id)` → `(guild_id, user_id)`; chạy IH01 trong CI | TV3 khuyến nghị vendor đúng một file `identity.py` + IH01, ghi commit SHA (D-084); không cài package `fraudweave`; bắt buộc pass IH01 | — | Không pass IH01 thì không tích hợp được luồng 2/3 |
 | C2 | P0 | Cơ chế nút Banking truyền `screening_id` (D-081(4)) | Fragment `#sid=` | Query, `postMessage` | Fragment không vào log/Referer |
 | C3 | P1 | `/report`, `/confirm`, `/setup` chạy với API thật; acceptance quyền admin/moderator | Theo AT-05, AT-06, AT-07 trong freeze proposal | — | Chỉ TV2 chạy được phần Discord |
 | C4 | P1 | Cấu hình mode cho `transfer-risk` (mọi hoạt động chốt ở demo, D-077(5)) | Biến môi trường, máy demo đặt `demo` | Cố định `live` như hiện tại | Cố định `live` làm kịch bản synthetic ra Xám/Vàng |

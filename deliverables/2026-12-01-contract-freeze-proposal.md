@@ -27,7 +27,7 @@
 | K | Hiện tại | Đề xuất sau T-06d | Điều kiện |
 | --- | --- | --- | --- |
 | K01 `recipient_key` | DRAFT-TV3 | **FROZEN** phần `recipient_key` + normalise | TV1 xác nhận chạy N01 trong CI |
-| K01 identity | (chưa tồn tại) | **DRAFT-TV3** khi có helper + vector I01; FROZEN sau khi TV2 chạy I01 xanh | A1–A4 (open decisions) |
+| K01 identity | (chưa tồn tại) | **DRAFT-TV3** khi có helper + vector IH01; FROZEN sau khi TV2 chạy IH01 xanh | A1–A4 (open decisions) |
 | K02 | DRAFT-TV3 | Freeze **giao diện upload** (§2.2); quy tắc tag VietQR giữ DRAFT-TV3 | TV2 xác nhận; spec NAPAS vẫn thiếu |
 | K03 | DRAFT-TV3 | **FROZEN** schema request/response hiện tại (`contract_version 0.1`) | TV2 xác nhận trường hiển thị; ghi rõ response additive được phép |
 | K04 | DRAFT-TV3 | Giữ DRAFT-TV3 (`st-policy-0.2`), freeze **cam kết "client không tính verdict"** | TV1/TV2 duyệt bảng v2 thì mới FROZEN |
@@ -55,7 +55,7 @@ reporter_hash(u)    = "r_" + digest("reporter", u)
 Pattern server:     ^[gcmr]_[0-9a-f]{32}$  (siết từ [A-Za-z0-9_-]{1,62}: đổi DRAFT-TV3, cần báo TV2)
 ```
 - Bỏ `s_`: `sender` trong `/v1/screen` mang `member_hash` để server so với `group_anchors.member_hash`. `is_anchor` do **server** (engine TV1 trong app TV3) tính, không do client gửi.
-- Fixture `contracts/fixtures/identity/i01_vectors.json`: khoá giả công khai, ≥ 3 vector mỗi domain, ca biên (ID 1 chữ số, ID 20 chữ số), ca `must_differ` (`g_` vs `m_` cùng số; cùng user hai guild).
+- Fixture `contracts/fixtures/identity/ih01_identity_vectors.json`: khoá giả công khai, ≥ 3 vector mỗi domain, ca biên (ID 1 chữ số, ID 20 chữ số), ca `must_differ` (`g_` vs `m_` cùng số; cùng user hai guild).
 - Siết pattern là thay đổi tuỳ chọn và **sẽ phá seed synthetic** (`g_demo_lop5a` của golden G2/R3 không phải hex). Khuyến nghị: giữ pattern rộng hiện tại, helper chỉ sinh dạng hex.
 
 ### 2.2 K02 upload (đã có, freeze nguyên văn)
@@ -84,7 +84,7 @@ Process A: `uvicorn fraudweave.api.main:app --workers 1 --no-access-log --no-pro
 | K | TV1 | TV2 | TV3 | Ghi chú |
 | --- | --- | --- | --- | --- |
 | K01 recipient_key | ☐ xác nhận import + N01 | — | ☐ | |
-| K01 identity | ☐ dùng `member_hash` ở `/v1/screen` | ☐ adapter + I01 | ☐ A1–A4 | |
+| K01 identity | ☐ dùng `member_hash` ở `/v1/screen` | ☐ adapter + IH01 | ☐ A1–A4 | |
 | K02 upload | — | ☐ | ☐ | |
 | K03 | ☐ đọc | ☐ trường hiển thị | ☐ | |
 | K04 | ☐ bảng v2 | ☐ bảng v2 | ☐ | DRAFT-TV3 nếu chưa đủ |
@@ -101,7 +101,7 @@ Process A: `uvicorn fraudweave.api.main:app --workers 1 --no-access-log --no-pro
 
 | ID | Kiểm gì | Ở đâu | Loại |
 | --- | --- | --- | --- |
-| AT-01 | I01 vector: helper TV3 và adapter TV2 cho cùng output | CI TV3 + CI TV2 | contract |
+| AT-01 | IH01 vector: helper TV3 và adapter TV2 cho cùng output | CI TV3 + CI TV2 | contract |
 | AT-02 | N01 trong CI TV1 | CI TV1 | contract |
 | AT-03 | TV2 `ApiClient` gửi 12 golden (`mode=demo`) tới API thật → verdict/action khớp | máy demo, Postgres seed | integration |
 | AT-04 | `/check-qr` ảnh G1 → 200; ảnh không QR → 422; 503 giả lập → "không kiểm tra được" | Discord test guild | E2E |
@@ -126,7 +126,7 @@ Mock test của TV2 (`httpx.MockTransport`) **không** tính là integration. Ch
 | T-29 | Web Check nhận `screening_id` | K10 (A8, C2) | T-26 | Có, theo fragment |
 | T-30 | E2E G2 | K01, K06–K10 | T-26–T-29, TV1 router, TV2 adapter, D2 | Không |
 | T-31 | Mount router TV1 | K08, K11 | Code TV1 | Không; chỉ chuẩn bị điểm mount |
-| (đề xuất) T-37 | `fraudweave.common.identity` + vector I01 | K01 (A1–A4) | — | Có ngay sau khi TV3 duyệt A1–A4 |
+| (đề xuất) T-37 | `fraudweave.common.identity` + vector IH01 | K01 (A1–A4) | — | Có ngay sau khi TV3 duyệt A1–A4 |
 | (đề xuất) T-38 | Body limit `/v1/*` | K12 (A9) | — | Có; không chặn G2 cục bộ |
 
 T-37/T-38 chỉ là đề xuất, **chưa thêm vào PLAN**.
@@ -135,9 +135,9 @@ T-37/T-38 chỉ là đề xuất, **chưa thêm vào PLAN**.
 
 ```text
 2/12  T-06d họp: chốt A1-A4, A5, A8, B1-B4, C1-C3, D1-D3
-2/12  TV3: T-37 identity + I01 ──┐
+2/12  TV3: T-37 identity + IH01 ──┐
 3/12  TV3: T-26 writer, T-29 fragment, grants/keys ──┐
-3/12  TV2: IdentityProvider theo I01, URL #sid, mode config ──┤
+3/12  TV2: IdentityProvider theo IH01, URL #sid, mode config ──┤
 3/12  TV1: package engine + router /v1/screen (K08) ──────────┤  ← rủi ro lớn nhất
 4/12  T-31 mount router; AT-03..AT-09 trên máy demo ───────────┤
 5/12  AT-10 (G2) + AT-11 privacy → biên bản G2

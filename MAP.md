@@ -71,7 +71,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/2026-12-01-t34c-import-and-demo-checklist.md` | T-34-C: lệnh validate/import (dry-run, `--apply`, chạy lại idempotent) trên DB demo, 13 ca demo/nghiệm thu (D1–D10: Xanh tài khoản đã duyệt, Đỏ C2 mạo danh, Xám không claim, Vàng org chưa vào registry, 422 BIN chưa hỗ trợ/STK sai, live mode), limitation phải nói khi demo; không có STK thật |
 | `deliverables/2026-12-01-tv2-cross-repo-contract-audit.md` | Audit chéo TV2 (`e8dcd86`) ↔ TV3 (`c7c4469`) K01–K12: hiện trạng TV2, ma trận phân loại, bằng chứng file:dòng, mismatch ngữ nghĩa M1–M5, blocker (test TV2 chưa chạy) |
 | `deliverables/2026-12-01-k01-k12-tv3-owner-response.md` | Bản nháp phản hồi TV3 cho phiếu `docs/contract-confirmation-request.md` của TV2, tách [ĐÃ XÁC MINH] / [CẦN TV3 DUYỆT]; TV3 chưa ký |
-| `deliverables/2026-12-01-t37-identity-helper-plan.md` | Kế hoạch T-37 (chờ TV3 duyệt, cũng là brief giao Sonnet): phạm vi/cấm, khoá `FW_IDENTITY_HMAC_KEY`, canonical Discord ID, công thức `g_`/`m_`/`r_`, đặc tả `channel_hash`/`sender_hash`, fixture I01, 12 nhóm test, lệnh nghiệm thu `--basetemp`, điều phối Opus→Sonnet |
+| `deliverables/2026-12-01-t37-identity-helper-plan.md` | Kế hoạch T-37 (TV3 duyệt 01/12 + D-084, cũng là brief giao Sonnet): phạm vi/cấm, khoá `FW_IDENTITY_HMAC_KEY`, canonical Discord ID, công thức `g_`/`m_`/`r_`, đặc tả `channel_hash`/`sender_hash`, fixture IH01, 13 nhóm test (gồm kiểm tự đứng một mình), lệnh nghiệm thu `--basetemp`, điều phối Opus→Sonnet |
 | `deliverables/2026-12-01-t06d-open-decisions.md` | Câu hỏi **còn mở** sau D-077…D-083, chia TV1/TV2/chung, P0–P2, mặc định đề xuất + phương án + đánh đổi; bảng tra cứu câu TV3 đã trả lời |
 | `deliverables/2026-12-01-contract-freeze-proposal.md` | Đề xuất freeze K01–K12: schema/hằng số (identity K01, K02 upload, K07/K10 `scr_` + fragment), bảng phê duyệt, AT-01..AT-12, ma trận T-26..T-31 (+ đề xuất T-37/T-38), đường găng G2 |
 | `deliverables/2026-11-29-t24-eval-acceptance.md` | Biên bản nghiệm thu T-24: baseline r1 98,8% (FAIL) và post-fix r2 165/165 tách riêng, full regression 1805 pass, nguồn gốc nhãn, giới hạn |
@@ -83,6 +83,8 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/handoff/2026-11-28-tv1-normalize-fixture-n01.md` | Handoff TV1: fixture N01 (6 cách → 1 key), cấu trúc file, đoạn mã chạy trong CI (đã chạy thử), câu hỏi K01 |
 | `deliverables/handoff/2026-11-28-tv2-qr-decode-upload.md` | Handoff TV2: `POST /v1/qr/decode` (multipart một trường `image`), giới hạn, bảng mã lỗi, ví dụ chạy thật, lưu ý `Content-Length`/`filename`, câu hỏi K02/K03 |
 | `deliverables/handoff/2026-11-28-tv1-tv2-live-demo-isolation.md` | Handoff TV1 + TV2: `mode=live` bỏ qua org/nhóm/holder synthetic, 12 golden đổi `mode=demo`, bảng ảnh hưởng, việc chờ TV3 (đề xuất D-062) |
+| `deliverables/handoff/2026-12-01-tv2-identity-helper-ih01.md` | Handoff TV2 T-37: API helper định danh, bảng đổi `IdentityProvider` (`member_hash` có `guild_id`, `reporter_hash` cho `user_report`), vendor 1 file + IH01, khoá `FW_IDENTITY_HMAC_KEY` (không cần `FW_HMAC_KEY`), quyền/không phải credential, thay đổi sắp tới K09/N1, nghiệm thu IH01-CI/AT-05..07; tương thích chéo chưa kiểm chứng |
+| `deliverables/handoff/2026-12-01-tv1-identity-spec.md` | Spec TV1 T-37: công thức chung, `channel_hash`/`sender_hash` (= digest `member_hash`) chỉ đặc tả, khoá, anchor hoãn, K07/K11 còn chờ, câu hỏi B1–B4 |
 | `deliverables/handoff/2026-12-01-tv1-tv2-real-org-registry-t34.md` | Handoff TV1 + TV2: registry có 40 org thật / 62 tài khoản (T-34, D-074), dùng ở demo và live, closed-world v0.2 (Đỏ C2), bảng hành vi, câu hỏi K04/K07/K03/K02/K12 |
 | `deliverables/handoff/2026-11-29-tv2-recipient-exclusive-d070.md` | Handoff TV2: bỏ "payload thắng", gửi QR cùng bank/STK → 422 `invalid_recipient` (D-070) |
 | `deliverables/handoff/2026-11-28-tv2-group-trust-registry-k09.md` | Handoff TV2 (+ TV1 đọc registry): PUT group trust, GET registry, quyền ghi deny-by-default, bot phải kiểm admin Discord, câu hỏi K09 cho T-06d |
@@ -200,7 +202,11 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `tests/contract/test_normalize_fixtures.py` | T-13: tính lại key bằng `hmac` thư viện chuẩn (không dùng `hashing.py`), chạy `normalize_manual_recipient` + `parse_vietqr` trên từng input |
 | `.gitkeep` | `src/fraudweave/integrations` (chưa dùng); `tests/golden/.gitkeep` còn sót dù thư mục đã có test (dọn khi tiện) |
 
-Chưa có (theo PLAN): `.worktreeinclude`, `scripts/new_worktree.ps1`, `check_prepush.ps1` (T-04b); `src/fraudweave/common/identity.py`, `contracts/fixtures/identity/i01_vectors.json`, `tests/unit/test_identity.py`, `tests/contract/test_identity_fixtures.py` (T-37, plan chờ TV3 duyệt, nhánh dự kiến `tv3/identity-helper` từ `c7c4469`).
+| `src/fraudweave/common/identity.py` | T-37 (D-078, D-084): `guild_hash`, `member_hash`, `reporter_hash` (HMAC-SHA256, `FW_IDENTITY_HMAC_KEY`, tách domain, canonical Discord ID uint64); chỉ thư viện chuẩn, không import `fraudweave` (TV2 vendor được một file); không đọc `FW_HMAC_KEY`, không log. Nhánh `tv3/identity-helper` (T-37 done, D-085) |
+| `contracts/fixtures/identity/ih01_identity_vectors.json` | T-37: fixture IH01 synthetic (khoá giả công khai, 10 vector, `must_equal`/`must_differ`, 10 ID sai); TV1/TV2 chạy trong CI; LF |
+| `tests/unit/test_identity.py`, `tests/contract/test_identity_fixtures.py` | T-37: 13 nhóm test (tất định, cô lập guild, reporter chung, tách domain, canonical, khoá, privacy, định dạng, validator, endpoint group trust không DB, không hồi quy N01, tự đứng một mình); contract test tính lại IH01 độc lập bằng `hmac` chuẩn |
+
+Chưa có (theo PLAN): `.worktreeinclude`, `scripts/new_worktree.ps1`, `check_prepush.ps1` (T-04b).
 
 ## 3. SANDBOX — `Test-for-agent\`
 

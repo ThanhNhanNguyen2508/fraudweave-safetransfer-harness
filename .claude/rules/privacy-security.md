@@ -12,7 +12,7 @@
 
 ## Secrets
 - `FW_HMAC_KEY`, `DATABASE_URL`, `API_KEYS` chỉ nằm trong `REPO/.env` (không commit). `.env.example` chỉ chứa placeholder.
-- `FW_IDENTITY_HMAC_KEY` (D-078): khoá riêng, **khác** `FW_HMAC_KEY`; chỉ cấp cho service cần sinh định danh Discord (bot TV2; TV1 nếu tự sinh định danh cần đối chiếu), không cấp cho service chỉ đọc hash (backend TV3 không cần). Không commit, ngẫu nhiên đủ mạnh, ổn định suốt vòng đời dữ liệu demo; xoay chỉ khi có migration hoặc reset dữ liệu có kiểm soát (thay wording "salt rotated per deploy" của contract §8). Test chỉ dùng khoá giả synthetic.
+- `FW_IDENTITY_HMAC_KEY` (D-078): khoá riêng, **khác** `FW_HMAC_KEY`; chỉ cấp cho service cần sinh định danh Discord (bot TV2; TV1 nếu tự sinh định danh cần đối chiếu), không cấp cho service chỉ đọc hash (backend TV3 không cần). Không commit, ngẫu nhiên đủ mạnh, ổn định suốt vòng đời dữ liệu demo; xoay chỉ khi có migration hoặc reset dữ liệu có kiểm soát (thay wording "salt rotated per deploy" của contract §8). Test chỉ dùng khoá giả synthetic. Việc bảo đảm hai khoá khác nhau làm **lúc TV3 sinh và cấp khoá** (sinh độc lập, ví dụ `secrets.token_hex(32)` hai lần), không bắt service sinh định danh giữ `FW_HMAC_KEY` để so (D-084).
 - Agent **không đọc, không in** `.env` hay giá trị secret ra log, chat, test output hay file khác. Test dùng key giả trong fixture/conftest.
 - `.env.example` (và `.sample` / `.template` / `.dist`) là template **không chứa secret**: agent được tạo, sửa, đọc. Hook toàn cục `gsd-secret-read-guard` chặn mọi lệnh đọc `.env` / `.env.<suffix>` khác. Không tìm cách lách hook (D-015).
 - Commit dùng email noreply của GitHub (D-016), không dùng email cá nhân.
