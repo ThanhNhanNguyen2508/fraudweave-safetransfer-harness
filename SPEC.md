@@ -34,7 +34,7 @@ Giá trị riêng so với blacklist của MoMo/SIMO: phát hiện **claim–pay
 | --- | --- | --- |
 | Verdict đúng | ≥ 95% trên eval set ≥ 150 ca có nhãn | Script eval trong REPO, báo cáo trong `deliverables/` |
 | Xanh sai | **0** trên golden + eval set | Như trên |
-| `POST /v1/transfer-risk` server p95 | ≤ 150 ms | Benchmark trên máy demo |
+| `POST /v1/transfer-risk` server p95 | ≤ 150 ms | Benchmark trên máy demo; báo **riêng** 3 workload: standalone, tích hợp đã nạp model Guardian, có suy luận Guardian đồng thời (D-095(e), T-32) |
 | End-to-end (trang Check `/web`) | ≤ 300 ms | Đo từ client |
 | `POST /v1/evidence` server p95 | ≤ 300 ms | Benchmark |
 | Độc lập | Chạy E2E không cần TV1/TV2 | Demo: nhập STK / tải ảnh QR → verdict |
@@ -120,7 +120,7 @@ Fixture bổ sung: `contracts/fixtures/normalize/` (cùng 1 người nhận vi�
 | --- | --- | --- |
 | **G1** | 29/11 | `fw_common` có test: normalise + **VietQR parse + CRC**; DB schema + migrations + seed synthetic chạy được; `POST /v1/transfer-risk` pass **golden G1, R1, Y1, E1 trên DB thật = Postgres local (docker-compose)**; `ruff` sạch; `/v1/health` trả `policy_version` |
 | Mốc giữa | 1/12 | **VietQR encode + decode ảnh + `POST /v1/qr/decode`**; đủ **11 golden + A4** pass (D-040); evidence ingestion; name inquiry mock; trang SafeTransfer Check chạy được (có ô chọn demo group); **eval set ≥ 150 ca freeze 1/12** |
-| **G2** | 5/12 | K06–K10 đã chốt hoặc có adapter thật thay stub; TV2 gọi API thật; luồng Discord message → cảnh báo → "Chuyển khoản" → verdict Đỏ chạy end-to-end. Đích của nút "Chuyển khoản" là trang SafeTransfer Check `/web` của TV3, không có Banking Simulator riêng (D-077); chạy ở **demo mode** (D-066(1), D-077(5)); luồng 2 (báo cáo/xác nhận) và luồng 3 (`/setup`) dùng identity helper T-37 (D-078) |
+| **G2** | 5/12 | K06–K10 đã chốt hoặc có adapter thật thay stub; TV2 gọi API thật; luồng Discord message → cảnh báo → "Chuyển khoản" → verdict Đỏ chạy end-to-end. Đích của nút "Chuyển khoản" là trang SafeTransfer Check `/web` của TV3, không có Banking Simulator riêng (D-077); chạy ở **demo mode** (D-066(1), D-077(5)); luồng 2 (báo cáo/xác nhận) và luồng 3 (`/setup`) dùng identity helper T-37 (D-078). **Gate G2 khác golden fixture G2** (ca Xanh `matches_declared_account` ở §5): không sửa expected của fixture nào để khớp tên kịch bản (D-095(f)). Runtime tích hợp theo D-095 (một API process, một worker, bot riêng); AI thật nghiệm thu bằng checkpoint ViSoBERT thật, không bằng fake predictor (D-095(c)); giới hạn coverage registry (org thật chưa có domain/hotline → Guardian không bắn C4 từ registry) phải công bố, không sửa dữ liệu thật để tạo demo (D-095(g)) |
 | **G3** | 9/12 | p95 `transfer-risk` ≤ 150 ms đã đo; báo cáo eval ≥ 95% đúng và 0 Xanh sai; registry gồm các org thật **được TV3 duyệt từng record** từ dataset v1.1 (46 candidate profile, không còn mục tiêu 50 org, D-073), mọi org có `source_url`; demo script hoàn chỉnh |
 
 ## 7. Chưa kiểm chứng
