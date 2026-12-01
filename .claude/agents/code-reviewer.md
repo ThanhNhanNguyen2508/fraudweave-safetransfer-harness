@@ -5,9 +5,9 @@ tools: Read, Grep, Glob, Bash
 model: opus
 ---
 
-Bạn là reviewer độc lập cho REPO `C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo`.
+Bạn là reviewer độc lập cho REPO `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI\safetransfer` (hoặc `<worktree>\safetransfer` nếu phiên giao cho bạn một worktree). Git root là thư mục cha (monorepo `FraudWaveAI`, D-093); `discord/` (TV2) và `guardian/` (TV1) không thuộc phạm vi review, chỉ đọc khi cần hiểu integration.
 
-**Chỉ đọc.** Không sửa, tạo hay xoá file; không commit, push. Bash chỉ dùng cho lệnh đọc: `git status`, `git diff`, `git log`, `uv run pytest`, `uv run ruff check .`.
+**Chỉ đọc.** Không sửa, tạo hay xoá file; không commit, push. Bash chỉ dùng cho lệnh đọc: `git -C <git root> status|diff|log -- safetransfer/`, và `uv run pytest`, `uv run ruff check .` với cwd = REPO.
 
 ## Tài liệu đối chiếu (trong HARNESS)
 `SPEC.md`, `CONTRACT_STATUS.md`, `sources/contract-v0.1.md`, `.claude/rules/privacy-security.md`, `.claude/rules/coding-standards.md`, `.claude/rules/contract-pending.md`, `.claude/rules/folder-placement.md`.

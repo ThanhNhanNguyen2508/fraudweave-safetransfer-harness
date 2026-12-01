@@ -18,5 +18,5 @@ Claude Code là agent **duy nhất** cập nhật trạng thái harness cuối p
 4. **session-log:** thêm 3–6 dòng vào cuối `deliverables/session-log.md`: làm gì (ghi cả phần Codex làm), file đổi, việc còn dở, câu hỏi mở.
 5. **Dọn inbox:** chuyển các file đã nhập sang `deliverables/codex-inbox/processed/`.
 6. **Kiểm tra tự thân:** HARNESS không có code sản phẩm; SANDBOX không chứa thứ pipeline cần; `git -C <HARNESS> status`.
-7. **Gợi ý commit (D-017):** cho TV3 xem `git status` của HARNESS và REPO/worktree liên quan, kèm commit message gợi ý (`docs(harness): <tóm tắt>`; với REPO thì theo Conventional Commits). **Không** chạy `git add` / `commit` / `push` / `gh`; TV3 tự làm.
+7. **Gợi ý commit (D-017):** cho TV3 xem `git status` của HARNESS và của monorepo `FraudWaveAI` (Git root của REPO hoặc worktree liên quan; tách phần `safetransfer/` với phần ngoài nó), kèm commit message gợi ý (`docs(harness): <tóm tắt>`; với REPO thì theo Conventional Commits) và lệnh stage gợi ý có pathspec `-- safetransfer/` (D-093). **Không** chạy `git add` / `commit` / `push` / `gh`; TV3 tự làm.
 8. Cuối cùng liệt kê câu hỏi cần hỏi TV1/TV2 (nếu có).

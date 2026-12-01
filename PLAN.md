@@ -2,7 +2,7 @@
 
 > Bám gate **G1 29/11 · G2 5/12 · G3 9/12** (brief §10). Mỗi task ≤ ½ ngày. Làm task bằng skill `implement-task`.
 > Trạng thái: `todo` · `doing` · `done` · `manual` (TV3 tự làm, agent chỉ hỗ trợ) · `blocked-pending` (chờ contract, không làm được kể cả với stub).
-> Task chạm contract PENDING vẫn làm được: ghi **"stub trước"** + ID Kxx. Đường dẫn file tương đối với REPO; `src/fw/` viết tắt cho `src/fraudweave/`.
+> Task chạm contract PENDING vẫn làm được: ghi **"stub trước"** + ID Kxx. Đường dẫn file tương đối với REPO (= `FraudWaveAI\safetransfer` từ 01/12, D-093); `src/fw/` viết tắt cho `src/fraudweave/`.
 > **Đường găng G1:** T-04a → T-05 → T-06 → (T-07, T-08, T-09, T-10, T-14 → T-15, T-16, T-17, T-18) → T-19.
 > "DB thật" = **Postgres local qua `docker-compose.yml`**. Supabase chỉ dùng khi demo (K12) (D-022).
 > Review 25/11 đã áp dụng: D-018 … D-028.

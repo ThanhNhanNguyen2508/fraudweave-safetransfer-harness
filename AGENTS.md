@@ -19,9 +19,10 @@ Nếu phát hiện mâu thuẫn chưa được phân xử thì **báo cho TV3**,
 | Tên | Đường dẫn | Chứa gì | Không chứa |
 | --- | --- | --- | --- |
 | **HARNESS** | `C:\Users\Dell\Downloads\MomoTechDay\Implements\Agent Workspace` | Tài liệu harness: CLAUDE.md, AGENTS.md, MAP.md, SPEC, PLAN, CONTRACT_STATUS, context/, deliverables/, sources/, .claude/ (rules, skills, agents) | Code sản phẩm, test, script chạy pipeline |
-| **REPO** | `C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo` | Git repo sản phẩm: **toàn bộ** pipeline end-to-end (source, contracts, fixtures, migrations, seed, tests chính thức, scripts, docs) | Thử nghiệm nháp, output tạm, tài liệu harness, secrets đã commit |
+| **REPO** | `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI\safetransfer` (module của TV3 trong monorepo `FraudWaveAI`, D-093) | Module sản phẩm SafeTransfer: **toàn bộ** pipeline end-to-end (source, contracts, fixtures, migrations, seed, tests chính thức, scripts, docs) | Thử nghiệm nháp, output tạm, tài liệu harness, secrets đã commit |
 | **SANDBOX** | `C:\Users\Dell\Downloads\MomoTechDay\Implements\Test-for-agent` | Thử nghiệm, script khám phá, benchmark nháp, output tạm | Bất cứ thứ gì pipeline hoặc CI cần để chạy |
 
+- **Monorepo (D-093):** Git root sản phẩm là `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI` (remote `github.com/ThanhNhanNguyen2508/FraudWaveAI`), **khác** REPO. Trong đó `safetransfer/` = REPO (TV3), `discord/` = TV2, `guardian/` = TV1. Agent chỉ **đọc** `discord/` và `guardian/` để hiểu integration, **không sửa**. Mỗi module giữ môi trường riêng (`uv`, `.venv`, `.env`, Docker Compose); lệnh `uv`/`pytest`/`alembic`/`uvicorn`/`docker compose` của SafeTransfer chạy trong REPO; lệnh git chạy ở Git root và giới hạn `-- safetransfer/` (git-workflow §0).
 - **Quy tắc phân xử:** "Xoá SANDBOX mà REPO vẫn chạy và CI vẫn pass" thì mới là đặt đúng chỗ.
 - Test chính thức (unit, contract, golden) **phải nằm trong REPO** (`tests/`). Test nháp nằm trong SANDBOX.
 - REPO không được tham chiếu tới đường dẫn HARNESS hoặc SANDBOX.
@@ -65,10 +66,10 @@ Chi tiết: `context/git-workflow.md`.
 
 - **TV3 tự commit và push (D-017).** Agent **không bao giờ** chạy `git add`, `git commit`, `git push` hay bất kỳ lệnh `gh` nào, kể cả khi được nhờ "tiện tay". Agent chỉ dùng `git status` / `git diff` / `git log` và gợi ý commit message. Chi tiết: `.claude/rules/git-permissions.md`.
 - Không xoá hàng loạt, không ghi đè lịch sử, không tự tạo nhánh hay worktree. Cần thì nhắc TV3 kèm lệnh gợi ý.
-- **REPO:** `main` luôn chạy được. Không commit thẳng lên `main`. Nhánh đặt tên `tv3/<module>-<mô-tả-ngắn>`, gộp qua Pull Request, commit theo Conventional Commits (`feat(vietqr): ...`). Trước push phải chạy checklist ở git-workflow §4.
+- **REPO (trong monorepo `FraudWaveAI`):** `main` của monorepo luôn chạy được. Không commit thẳng lên `main`. Nhánh đặt tên `tv3/<module>-<mô-tả-ngắn>`, gộp qua Pull Request vào monorepo, commit theo Conventional Commits (`feat(vietqr): ...`). Nhánh `tv3/*` chỉ chứa thay đổi trong `safetransfer/`; gợi ý stage luôn kèm pathspec `-- safetransfer/` (TV3 tự chạy). Trước push phải chạy checklist ở git-workflow §4.
 - **HARNESS:** repo riêng (private), nhánh `main`. TV3 tự commit; Claude Code gợi ý message ở bước chốt phiên.
-- **Chạy song song:** 1 phiên agent = 1 worktree = 1 nhánh = 1 vùng module. Worktree nằm ở `C:\Users\Dell\Downloads\MomoTechDay\Implements\worktrees\<nhánh-đổi-/-thành-->`. **TV3** tạo bằng `REPO/scripts/new_worktree.ps1` (không dùng `claude --worktree` cho REPO). Theo D-028, 26/11 chạy tuần tự; chỉ chuyển sang song song nếu tối 27/11 T-17 chưa xong. Thư mục REPO gốc giữ `main`.
-- Agent luôn khởi động **từ HARNESS** và thêm worktree bằng `--add-dir`. Chỉ sửa code trong worktree của phiên mình.
+- **Chạy song song:** 1 phiên agent = 1 worktree = 1 nhánh = 1 vùng module. Worktree nằm ở `C:\Users\Dell\Downloads\MomoTechDay\Implements\worktrees\<nhánh-đổi-/-thành-->`. Worktree là worktree của **monorepo** (cả 3 module), REPO của phiên = `<worktree>\safetransfer`. **TV3** tạo (script dự kiến T-04b; không dùng `claude --worktree`). Theo D-028, 26/11 chạy tuần tự; chỉ chuyển sang song song nếu tối 27/11 T-17 chưa xong. Thư mục Git root gốc (`Implements\FraudWaveAI`) giữ `main`.
+- Agent luôn khởi động **từ HARNESS** và thêm worktree bằng `--add-dir`. Chỉ sửa code trong `safetransfer/` của worktree phiên mình.
 - **Khoá contract:** tại một thời điểm chỉ một nhánh `tv3/contracts-*` được sửa `common/contracts.py`, `openapi.json` và schema fixtures. Ai giữ khoá thì ghi trong bảng "Worktree đang mở" ở `MAP.md`.
 
 ## 7b. Vai trò của từng agent với harness

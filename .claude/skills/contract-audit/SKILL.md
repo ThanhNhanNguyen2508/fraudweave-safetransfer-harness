@@ -9,7 +9,7 @@ Chỉ đọc. Không sửa code. Chỉ được sửa `CONTRACT_STATUS.md` nếu
 
 ## Bước
 
-1. Grep trong REPO (bỏ `.venv`, `.git`):
+1. Grep trong REPO = `FraudWaveAI\safetransfer` (bỏ `.venv`, `.git`; D-093). Không tính marker trong `discord/` (TV2) hay `guardian/` (TV1): chúng thuộc quy ước riêng của đồng đội, chỉ nêu trong báo cáo nếu liên quan Kxx.
    - Marker đúng: `PENDING-NEED-CONFIRM-CONTRACT\(K\d{2}\): .+`
    - Marker sai định dạng: dòng chứa `PENDING-NEED-CONFIRM-CONTRACT` nhưng không khớp mẫu trên.
 2. Gom marker theo Kxx (file:line + mô tả).

@@ -5,7 +5,8 @@ description: Thực hiện một task T-xx trong PLAN.md từ đầu tới cuố
 
 # implement-task
 
-REPO = `C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo`. HARNESS = thư mục chứa skill này.
+REPO = `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI\safetransfer` (hoặc `<worktree>\safetransfer` khi chạy song song). GIT_ROOT = thư mục cha của REPO (monorepo `FraudWaveAI`, D-093). HARNESS = thư mục chứa skill này.
+Mọi lệnh `uv run ...` chạy với cwd = REPO. Mọi lệnh git: `git -C <GIT_ROOT> <status|diff|log> -- safetransfer/`. Không sửa `discord/` (TV2) hay `guardian/` (TV1).
 
 ## Quy trình
 
@@ -17,7 +18,7 @@ REPO = `C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\
 4. **Implement** phần nhỏ nhất làm test pass, theo `coding-standards.md` và `privacy-security.md`. Thử nghiệm nháp (nếu cần) → skill `sandbox-experiment`, không vào REPO.
 5. **Chạy kiểm tra** trong REPO: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`. Fail thì sửa; không báo pass khi chưa chạy.
 6. **Cập nhật harness:** `PLAN.md` (trạng thái theo `definition-of-done.md`), `MAP.md` (file mới/xoá/di chuyển), `CONTRACT_STATUS.md` (nếu thêm marker hoặc đổi DRAFT), `context/decisions.md` (nếu có quyết định), `deliverables/session-log.md`.
-7. **Không commit, không push.** Cho TV3 xem `git status`, diff chính và output test.
+7. **Không commit, không push.** Cho TV3 xem `git -C <GIT_ROOT> status --short -- safetransfer/`, diff chính và output test. Nếu `git -C <GIT_ROOT> status --short` có thay đổi ngoài `safetransfer/` thì báo TV3, không đụng tới.
 8. **Gọi `code-reviewer` review diff, rồi mới báo TV3** (agent chạy Opus, rule `model-routing.md`). Sửa các blocker/should-fix hợp lý và chạy lại bước 5; phát hiện nào không sửa thì nêu rõ lý do. Task rủi ro cao (T-17, T-07a, T-24) mà phiên đang Sonnet: nhắc TV3 dùng `/model` chuyển Opus ngay từ đầu task (đừng tự đổi).
 9. **Tóm tắt đúng 5 dòng** (kèm kết luận của code-reviewer ở dòng "Test"):
    - Task: T-xx, trạng thái mới

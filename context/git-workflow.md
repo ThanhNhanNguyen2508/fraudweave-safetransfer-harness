@@ -2,6 +2,28 @@
 
 > Trạng thái: phần quy ước của TV3 **đã chốt** (D-013); quy ước chung chờ nhóm xác nhận. Worktree **duyệt có điều kiện**, phải kiểm chứng thật ở T-04 (D-014). Commit dùng email noreply (D-016). Mọi thứ cho REPO ở đây chỉ là đề xuất; file thật sẽ tạo trong REPO ở T-04. Cập nhật 2026-11-25.
 
+## 0. Monorepo: Git root khác module root (D-093, từ 01/12)
+
+| Tên | Đường dẫn | Dùng cho |
+| --- | --- | --- |
+| Git root sản phẩm | `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI` (remote `origin` = `github.com/ThanhNhanNguyen2508/FraudWaveAI`) | branch, status, diff, log, commit, push, PR |
+| REPO = module TV3 | `...\FraudWaveAI\safetransfer` | `uv`, `pytest`, `ruff`, `alembic`, `uvicorn`, `docker compose`, `scripts/*.py`, `.env` |
+| Module TV2 / TV1 | `...\FraudWaveAI\discord` / `...\FraudWaveAI\guardian` | chỉ đọc; môi trường riêng của họ |
+
+- Remote phụ trong monorepo (chỉ để tham chiếu lịch sử, không push): `tv3` = repo SafeTransfer cũ (đã đổi tên `FraudWaveAI_SafeTransfer`), `tv1` = `danny2507/fraudweave-guardian`, `tv2` = `vqvbku24/TV2`.
+- **Lệnh git luôn chạy ở Git root, kèm pathspec**: `git -C "<Git root>" status --short -- safetransfer/`, `git -C "<Git root>" diff -- safetransfer/`. Chạy `git diff` không pathspec sẽ thấy cả module TV1/TV2.
+- **Stage (TV3 tự chạy):** `git -C "<Git root>" add -- safetransfer/` hoặc từng file; không `git add -A` / `git add .` ở Git root.
+- **Lệnh SafeTransfer chạy trong REPO** (`cd ...\FraudWaveAI\safetransfer`): `uv sync`, `uv run pytest`, `uv run alembic upgrade head`, `uv run uvicorn ...`, `docker compose -p fraudwaveai-momo ...` (§0b). `.venv`, `.env`, `out/` nằm trong `safetransfer/` và bị `safetransfer/.gitignore` loại [ĐÃ XÁC MINH bằng `git check-ignore`].
+- **Không gộp môi trường:** ba module có `pyproject.toml`, `.venv`, `.env`, Docker Compose riêng. Không tạo `pyproject`/workspace/compose chung ở Git root khi chưa có quyết định của nhóm.
+- **CI:** GitHub Actions chỉ chạy workflow ở `<Git root>/.github/workflows/`. `discord/.github` và `guardian/.github` không còn chạy; SafeTransfer chưa có CI. Thêm CI cho monorepo là việc chung, chưa có task [CHƯA KIỂM CHỨNG trên GitHub].
+
+## 0b. Docker Compose và DB local (D-093)
+
+- Compose đặt tên project theo **tên thư mục** chứa `docker-compose.yml`. DB demo (40 org + 62 tài khoản T-34-C, D-092) nằm ở project `fraudwaveai-momo`, volume `fraudwaveai-momo_fraudweave-pgdata` (tạo từ thư mục cũ `FraudWaveAI-Momo`) [ĐÃ XÁC MINH bằng `docker ps`/`docker volume ls` 01/12].
+- Chạy `docker compose up` trong `safetransfer\` **không có `-p`** sẽ tạo project `safetransfer` với volume **mới, rỗng** và tranh cổng 5432.
+- Vì vậy luôn dùng (TV3 duyệt D-093(4) 01/12; `safetransfer/README.md`, `AGENTS.md` đã ghi theo): `docker compose -p fraudwaveai-momo up -d db` (hoặc đặt `COMPOSE_PROJECT_NAME=fraudwaveai-momo` trong `safetransfer\.env`, TV3 tự sửa). Không `docker compose down -v`.
+- Volume do Docker quản lý, không nằm trong thư mục cũ: xoá thư mục cũ không xoá DB; nhưng chạy `down` từ thư mục cũ thì vẫn tác động project đó.
+
 ## 1. HARNESS (repo riêng, private)
 
 - Remote dự kiến: GitHub private `fraudweave-safetransfer-harness` của TV3. Nhánh duy nhất `main`; không cần PR.
@@ -11,6 +33,7 @@
 
 ## 2. REPO: chiến lược branch
 
+- Branch và PR nằm ở **monorepo** `FraudWaveAI` (§0). Nhánh `tv3/*` chỉ đổi file trong `safetransfer/`; thay đổi chạm `discord/`/`guardian/` phải do TV1/TV2 duyệt.
 - `main` **luôn chạy được**: `uv run pytest` pass, `ruff` sạch. Không commit thẳng lên `main`.
 - Nhánh của TV3: `tv3/<module>-<mô-tả-ngắn>`, chữ thường, kebab-case. Ví dụ: `tv3/vietqr-parse-tag38`, `tv3/safetransfer-policy-table`.
 - `<module>` lấy từ danh sách: `fw-common`, `vietqr`, `contracts`, `storage`, `evidence`, `registry`, `groups`, `safetransfer`, `api`, `web-check`, `eval`, `scripts`, `docs`, `ci`.
@@ -67,7 +90,7 @@ Thumbs.db
 
 ## 4. REPO: checklist trước mỗi push
 
-Đề xuất gói thành `scripts/check_prepush.ps1` ở T-04, vì hook bảo vệ secret của Claude Code chặn mọi lệnh shell nhắc tới tên file `.env`. Từng bước:
+Đề xuất gói thành `scripts/check_prepush.ps1` ở T-04, vì hook bảo vệ secret của Claude Code chặn mọi lệnh shell nhắc tới tên file `.env`. Chạy từ `safetransfer\` (D-093): `git grep` và `git ls-files` chạy trong thư mục con chỉ quét thư mục đó; thêm bước 9 chạy ở Git root. Từng bước:
 
 1. `uv run pytest`: pass toàn bộ.
 2. `uv run ruff check .` và `uv run ruff format --check .`: sạch.
@@ -83,6 +106,7 @@ Thumbs.db
 6. Không có STK hoặc dữ liệu thật trong fixtures/seed (mọi bản ghi có cờ synthetic).
 7. Nếu đổi contract: `CONTRACT_STATUS.md`, `context/decisions.md`, fixtures và `openapi.json` đã đồng bộ.
 8. `git status` sạch, nhánh đúng tên, TV3 đã đồng ý push.
+9. Ở Git root: `git diff --name-only origin/main...HEAD` chỉ chứa `safetransfer/...` (D-093).
 
 ## 4b. Checklist khi chạy môi trường live (D-049)
 
@@ -100,7 +124,8 @@ Chưa có tài liệu deploy riêng (K12 còn PENDING), nên checklist này nằ
 - **1 phiên agent = 1 worktree = 1 nhánh = 1 vùng module.** Ví dụ chia vùng: `fw-common`, `evidence`, `safetransfer-api`, `web-check`.
 - Vị trí: `C:\Users\Dell\Downloads\MomoTechDay\Implements\worktrees\<tên-nhánh-đổi-/-thành-->`
   ví dụ nhánh `tv3/vietqr-parse-tag38` → `worktrees\tv3-vietqr-parse-tag38`. Nằm ngoài REPO, ngoài SANDBOX. Đổi `/` thành `-` để thư mục phẳng, dễ quét.
-- Thư mục REPO gốc giữ nhánh `main`, chỉ dùng để pull, review và tạo worktree. Không code trực tiếp ở đó khi có phiên song song.
+- Thư mục Git root gốc (`Implements\FraudWaveAI`) giữ nhánh `main`, chỉ dùng để pull, review và tạo worktree. Không code trực tiếp ở đó khi có phiên song song.
+- **Từ D-093:** worktree là worktree của monorepo (chứa cả 3 module). REPO của phiên = `<worktree>\safetransfer`; `.env` cần chép vào `<worktree>\safetransfer\.env`; Docker vẫn dùng chung project `fraudwaveai-momo` (§0b), không tạo DB mới cho mỗi worktree trừ khi TV3 quyết.
 - Mở hoặc đóng worktree → cập nhật bảng **"Worktree đang mở"** trong `MAP.md` (nhánh, đường dẫn, vùng module, agent, giữ khoá contract hay không).
 - **Khoá contract:** chỉ **một** nhánh `tv3/contracts-<mô-tả>` tại một thời điểm được sửa `src/fraudweave/common/contracts.py`, `contracts/openapi.json` và schema fixtures. Phiên khác cần đổi contract thì dừng, báo TV3, chờ nhánh contract merge rồi `git rebase origin/main`.
 - Hai worktree không cùng sửa một file. Nếu bắt buộc thì làm tuần tự: merge nhánh A trước, rebase nhánh B sau.
@@ -112,7 +137,7 @@ Chưa có tài liệu deploy riêng (K12 còn PENDING), nên checklist này nằ
 - Vì vậy **không dùng `claude --worktree` cho REPO**. Dùng script `REPO/scripts/new_worktree.ps1` (tạo ở T-04). Script đọc danh sách file cần chép từ `REPO/.worktreeinclude` (một dòng một đường dẫn, mặc định chỉ có `.env`), để sau này nếu muốn dùng `--worktree` thì vẫn chung một danh sách.
 - Chép (copy), không symlink, vì symlink trên Windows cần Developer Mode. Script không bao giờ in nội dung file.
 
-Phác thảo script (sẽ viết thật và test ở T-04):
+Phác thảo script (sẽ viết thật và test ở T-04). **Lưu ý D-093:** phác thảo dưới viết cho layout cũ (REPO nằm hai cấp dưới `Implements`). Với monorepo, `$mainRepo` = `Implements\FraudWaveAI`, nên `$implements` = `Split-Path $mainRepo -Parent` (một cấp), và `.worktreeinclude` liệt kê `safetransfer/.env`. Sửa khi làm T-04b.
 
 ```powershell
 # scripts/new_worktree.ps1 — create a worktree outside the repo and copy local-only files.
@@ -154,6 +179,6 @@ Câu đầu tiên của phiên phải nói rõ: "Phiên này làm T-xx trong wor
 ## 6. Đồng bộ giữa các máy
 
 - **HARNESS:** clone `fraudweave-safetransfer-harness` vào `...\Implements\Agent Workspace`. Tạo lại `CLAUDE.local.md` bằng tay. Nếu đường dẫn máy mới khác, sửa `additionalDirectories` trong `.claude/settings.json` (đang dùng đường dẫn tuyệt đối).
-- **REPO:** clone `FraudWaveAI-Momo` vào `...\Implements\Source code-SafeTransfer\`, chạy `uv sync`, tạo `.env` từ `.env.example` (secret lấy từ password manager hoặc kênh riêng, không qua git, không qua chat).
+- **REPO (D-093):** clone monorepo `github.com/ThanhNhanNguyen2508/FraudWaveAI` vào `...\Implements\FraudWaveAI`, rồi trong `FraudWaveAI\safetransfer` chạy `uv sync`, tạo `.env` từ `.env.example` (secret lấy từ password manager hoặc kênh riêng, không qua git, không qua chat), `docker compose -p fraudwaveai-momo up -d db`. (Trước 01/12: repo riêng `FraudWaveAI-Momo` ở `...\Implements\Source code-SafeTransfer\`.)
 - **Công việc dở trên nhánh:** push nhánh `tv3/...` lên remote (sau khi TV3 đồng ý). Máy khác chạy `git fetch` rồi tạo worktree từ nhánh đó.
 - **SANDBOX** không đồng bộ, vì nó chỉ là nháp.

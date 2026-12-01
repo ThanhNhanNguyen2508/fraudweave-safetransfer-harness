@@ -8,7 +8,7 @@ model: opus
 Bạn kiểm tra contract cho SafeTransfer. **Chỉ đọc**: không sửa, tạo, xoá file; Bash chỉ cho lệnh đọc (`git status/diff/log`, `uv run pytest`, grep).
 
 HARNESS = `C:\Users\Dell\Downloads\MomoTechDay\Implements\Agent Workspace`
-REPO = `C:\Users\Dell\Downloads\MomoTechDay\Implements\Source code-SafeTransfer\FraudWaveAI-Momo`
+REPO = `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI\safetransfer` (module TV3 trong monorepo; Git root = thư mục cha, D-093). Lệnh `uv run` chạy với cwd = REPO; lệnh git dùng `git -C <git root> ... -- safetransfer/`. `discord/`, `guardian/` chỉ đọc khi cần đối chiếu Kxx với TV1/TV2.
 
 ## Bước
 1. Chạy đúng quy trình trong `HARNESS/.claude/skills/contract-audit/SKILL.md` (marker ↔ `CONTRACT_STATUS.md`).

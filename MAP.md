@@ -1,6 +1,6 @@
 # MAP — bản đồ 3 thư mục
 
-> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-12-01 (phiên 23, T-06d phía TV3). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
+> Cập nhật mỗi khi tạo, xoá hoặc di chuyển file ở **bất kỳ** thư mục nào. Lần cuối: 2026-12-01 (phiên 25, migration sang monorepo `FraudWaveAI`, D-093, nghiệm thu D-094). Chỉ Claude Code sửa file này; Codex đề xuất qua `deliverables/codex-inbox/`.
 > Gốc: `C:\Users\Dell\Downloads\MomoTechDay\Implements\`
 
 ## Tìm / lưu thông tin ở đâu
@@ -73,6 +73,7 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `deliverables/2026-12-01-k01-k12-tv3-owner-response.md` | Bản nháp phản hồi TV3 cho phiếu `docs/contract-confirmation-request.md` của TV2, tách [ĐÃ XÁC MINH] / [CẦN TV3 DUYỆT]; TV3 chưa ký |
 | `deliverables/2026-12-01-t37-identity-helper-plan.md` | Kế hoạch T-37 (TV3 duyệt 01/12 + D-084, cũng là brief giao Sonnet): phạm vi/cấm, khoá `FW_IDENTITY_HMAC_KEY`, canonical Discord ID, công thức `g_`/`m_`/`r_`, đặc tả `channel_hash`/`sender_hash`, fixture IH01, 13 nhóm test (gồm kiểm tự đứng một mình), lệnh nghiệm thu `--basetemp`, điều phối Opus→Sonnet |
 | `deliverables/2026-12-01-t06d-open-decisions.md` | Câu hỏi **còn mở** sau D-077…D-083, chia TV1/TV2/chung, P0–P2, mặc định đề xuất + phương án + đánh đổi; bảng tra cứu câu TV3 đã trả lời |
+| `deliverables/2026-12-01-monorepo-migration-audit.md` | Migration harness sang monorepo `FraudWaveAI` (D-093): tương đương source theo tree hash, rủi ro R1–R6 (Compose project, dependency Guardian, CI), file đã sửa, tài nguyên local + lệnh TV3 chạy, regression, checklist xoá thư mục cũ, lệnh khởi động |
 | `deliverables/2026-12-01-contract-freeze-proposal.md` | Đề xuất freeze K01–K12: schema/hằng số (identity K01, K02 upload, K07/K10 `scr_` + fragment), bảng phê duyệt, AT-01..AT-12, ma trận T-26..T-31 (+ đề xuất T-37/T-38), đường găng G2 |
 | `deliverables/2026-11-29-t24-eval-acceptance.md` | Biên bản nghiệm thu T-24: baseline r1 98,8% (FAIL) và post-fix r2 165/165 tách riêng, full regression 1805 pass, nguồn gốc nhãn, giới hạn |
 | `deliverables/2026-11-29-t24-eval-baseline-and-rca.md` | T-24: baseline eval lần đầu trên Postgres (98,8%, Xanh sai EV-131, Đỏ sai EV-041) và phân tích nguyên nhân, phương án sửa, decision D-070/D-071 đề xuất |
@@ -95,9 +96,17 @@ Git repo riêng, nhánh `main`, đã có remote, TV3 tự commit và push (commi
 | `sources/pipeline-revised.md` | Sơ đồ Mermaid pipeline + ghi chú sau phân công mới (chỉ đọc) |
 | `sources/01-harness-prompts.md` | Bộ prompt dựng harness 4 bước (chỉ đọc) |
 
-## 2. REPO — `Source code-SafeTransfer\FraudWaveAI-Momo\`
+## 2. REPO — `FraudWaveAI\safetransfer\` (module TV3 trong monorepo, D-093)
 
-Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` (tài khoản của TV3). Working tree đang ở nhánh `tv3/dataset-registry-import` = `c7c4469` (T-34-A1/A3, D-075; tạo từ `main` = `69eaa9e`) [ĐÃ XÁC MINH 01/12], chưa merge qua PR. Các task trước đã commit trên chuỗi nhánh `tv3/*`.
+**Git root sản phẩm (monorepo):** `FraudWaveAI\`, remote `origin` = `github.com/ThanhNhanNguyen2508/FraudWaveAI`, nhánh `main` = `8f56db8` [ĐÃ XÁC MINH 01/12]. Ba module, mỗi module có `pyproject.toml`, `.gitignore`, `.env.example` riêng; gốc chỉ có `README.md`:
+
+| Thư mục | Chủ | Nguồn import [ĐÃ XÁC MINH bằng tree hash 01/12] | Agent TV3 |
+| --- | --- | --- | --- |
+| `safetransfer/` | TV3 | = tree của `tv3/main` `b022fb6` (PR #1 `tv3/screening-cache-isolation` + `docs/demo-script.md`), subtree từ `69eaa9e` + merge | Đọc/sửa (= REPO) |
+| `discord/` | TV2 | = tree `e8dcd86` (`vqvbku24/TV2`, `discord-foundation`; bản đã audit chéo) | Chỉ đọc (deny Edit trong settings) |
+| `guardian/` | TV1 | = tree `26afd66` (`danny2507/fraudweave-guardian` `main`) | Chỉ đọc (deny Edit trong settings) |
+
+Repo SafeTransfer cũ (local `Source code-SafeTransfer\FraudWaveAI-Momo`, remote đổi tên `FraudWaveAI_SafeTransfer`) và bản tham chiếu `Integration_References\TV2` là **lịch sử**, không còn là nơi làm việc; migration nghiệm thu PASS (D-094); **TV3 đã xoá cả hai thư mục** (kiểm 01/12, phiên 26), chỉ còn là provenance trong tài liệu cũ. Danh sách file dưới đây giữ nguyên, đường dẫn tương đối với `safetransfer/`. SHA nhánh `tv3/*` cũ vẫn có trong lịch sử monorepo.
 
 | Đường dẫn | Nội dung |
 | --- | --- |
@@ -226,7 +235,7 @@ Hiện trống. Mỗi thử nghiệm là một thư mục `YYYY-MM-DD-<slug>/` c
 
 ## 4. WORKTREES — `worktrees\`
 
-Worktree của REPO cho phiên song song (`context/git-workflow.md` §5). Thư mục chưa tồn tại; script tạo khi cần. Mở hoặc đóng worktree thì sửa bảng này.
+Worktree của **monorepo** cho phiên song song (`context/git-workflow.md` §5; REPO của phiên = `<worktree>\safetransfer`, D-093). Thư mục chưa tồn tại; script tạo khi cần. Mở hoặc đóng worktree thì sửa bảng này.
 
 | Nhánh | Đường dẫn | Vùng module | Task | Agent | Giữ khoá contract? |
 | --- | --- | --- | --- | --- | --- |

@@ -13,6 +13,8 @@
 
 Ghi chú [ĐÃ XÁC MINH 25/11, TV3 xác nhận]: remote của REPO `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` là tài khoản GitHub của **chính TV3**, có toàn quyền (bật được branch protection). HARNESS sẽ nằm ở private repo `fraudweave-safetransfer-harness` của cùng tài khoản.
 
+Cập nhật 01/12 (D-093) [ĐÃ XÁC MINH bằng `git remote -v` và tree hash]: source của 3 thành viên đã nằm chung monorepo `github.com/ThanhNhanNguyen2508/FraudWaveAI` (local `Implements\FraudWaveAI`). Repo SafeTransfer cũ đổi tên thành `FraudWaveAI_SafeTransfer` (remote `tv3` trong monorepo). Ownership **không đổi**: `safetransfer/` = TV3, `discord/` = TV2, `guardian/` = TV1. Agent của TV3 chỉ đọc hai thư mục kia. Chung repo **không** có nghĩa đã tích hợp runtime (T-29/T-30/T-31 vẫn theo PLAN), và không gộp môi trường Python/Docker.
+
 ## Module TV3 sở hữu
 
 | Module | Ghi chú |
