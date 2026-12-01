@@ -103,7 +103,7 @@ Import trực tiếp từ repo TV3 cũng được nếu TV2 muốn, nhưng vẫn
 
 Mọi lần chạy nghiệm thu dùng **demo mode** và dữ liệu synthetic (D-077(5)).
 
-> **Cập nhật 01/12 (D-086, D-088):** AT-05/06/07/08 là điều kiện bắt buộc trước khi hoàn tất MVP. Demo dùng **STK synthetic `999000…` chưa có trong seed** (TV3 cung cấp số); bot gửi `user_report`/`mod_confirmed` như bình thường. **Không** demo báo cáo/xác nhận trên STK thật; STK thật trong demo chỉ để tra cứu. TV3 chạy lại seed trước buổi demo.
+> **Cập nhật 01/12 (D-086, D-088):** AT-05/06/07/08 là điều kiện bắt buộc trước khi hoàn tất MVP. Demo dùng **STK synthetic `999000…` chưa có trong seed** (TV3 cung cấp số); bot gửi `user_report`/`mod_confirmed` như bình thường. **Không** demo báo cáo/xác nhận trên STK thật; STK thật trong demo chỉ để tra cứu. TV3 chạy lại seed trước buổi demo. Giới hạn: DB đã từng nhận báo cáo trên STK `999000…` **trước** D-088 có dòng non-synthetic chặn báo cáo mới cùng STK và `scam_type` (400); TV3 dọn evidence của DB demo trước khi chạy AT-08. STK `9990000000900` chỉ dùng trong test của TV3, demo dùng số khác do TV3 cấp.
 >
 > | ID | Kiểm gì | Kết quả |
 > | --- | --- | --- |

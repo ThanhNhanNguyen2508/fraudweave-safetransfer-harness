@@ -141,7 +141,8 @@ Git repo sản phẩm, remote `github.com/ThanhNhanNguyen2508/FraudWaveAI-Momo` 
 | `tests/unit/test_decode_image.py`, `tests/contract/test_qr_endpoint.py` | T-12: ảnh PNG/JPEG sinh từ T-11, giới hạn dung lượng/pixel, ảnh hỏng, không QR, 2 mã, không phải VietQR, 12 fixture QR lỗi → cùng mã lỗi như transfer-risk, auth, rate limit riêng, quyền riêng tư, OpenAPI |
 | `scripts/gen_demo_qr.py` | Ghi 3 ảnh PNG QR demo (STK synthetic của golden G1, R1, G2) vào `out/demo_qr` (git-ignored); từ chối STK ngoài dải `999000` (T-11) |
 | `tests/unit/test_{vietqr_roundtrip,gen_demo_qr}.py` | T-11: `parse(encode(x)) == x` cho cả 10 BIN, khớp Q01/Q03 từng byte và Q02 theo nội dung, lỗi đầu vào, script (PNG hợp lệ, không in STK) |
-| `src/fraudweave/common/vietqr/parse.py` | `parse_vietqr(payload, hmac_key)` → `NormalizedRecipient`; `InvalidQrError` (T-10) |
+| `tests/unit/test_evidence_origin.py` | T-27 (D-088): nguồn gốc evidence do server quyết (dải `999000`, cả QR), `curated_feed`/`public_warning` trên STK synthetic → 400, grant `mod_confirmed`, `vietqr_account_number`; Postgres: vòng đời Báo cáo → Vàng → Xác nhận → Đỏ trên cùng STK `9990000000900` + cùng `scam_type`, live bỏ qua, gộp bị từ chối hai chiều |
+| `src/fraudweave/common/vietqr/parse.py` | `parse_vietqr(payload, hmac_key)` → `NormalizedRecipient`; `InvalidQrError` (T-10); `vietqr_account_number(payload)` dùng chung đường parse, STK chỉ trong bộ nhớ (T-27, D-088) |
 | `contracts/fixtures/qr/*.json` | 17 payload VietQR synthetic (Q01–Q05 hợp lệ, Q10–Q21 lỗi) + kết quả mong đợi (T-10) |
 | `tests/unit/test_vietqr_parse.py`, `tests/contract/test_qr_fixtures.py` | Test parser và fixture QR, trích ID `VQ-xx` (T-10) |
 | `src/fraudweave/common/vietqr/crc.py`, `tlv.py` | CRC-16/CCITT-FALSE (`append_crc`, `crc_matches`) và TLV EMVCo (`parse_tlv`, `encode_tlv`, `TlvError`) (T-09) |
