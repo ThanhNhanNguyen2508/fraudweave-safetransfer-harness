@@ -2,6 +2,23 @@
 
 > TV3 · 01/12/2026 · nhánh `tv3/dataset-registry-import` (từ `main` = `69eaa9e`). Contract và OpenAPI **không đổi**.
 
+## Cập nhật 02/12 (T-39 bank registry v2, D-105, D-107): đọc mục này trước
+- **Registry thật: 40 org / 67 tài khoản official** (trước: 62). Thêm 5 tài khoản của org đã có `dien_luc_tay_ninh` mà trước đây BIN chưa hỗ trợ. Không thêm org mới, không đổi hay xoá org/tài khoản cũ. [TV3 báo, Postgres demo: apply 5 mới / 62 unchanged; chạy lại 0 created / 67 unchanged; full 2405 pass]
+- Hệ quả: claim `dien_luc_tay_ninh` + một trong 5 tài khoản này giờ ra **Xanh** `matches_official_account`, không còn Đỏ C2 sai.
+- **Bảng ngân hàng v2:** 58 ngân hàng được chấp nhận (snapshot VietQR 76 mục; 10 BIN cũ giữ nguyên, `recipient_key` cũ không đổi). 422 `unknown_bank` giờ chỉ cho 18 mục bị từ chối và BIN không có trong snapshot. Cả 9 tài khoản trước đây bị `unknown_bank` (câu K02/K03 bên dưới) giờ đều kiểm được.
+- Policy vẫn `st-policy-0.2`, contract và OpenAPI không đổi. Closed-world (Đỏ C2) giữ nguyên.
+- Manifest approval dùng cho mọi lần import/re-import từ nay: `T34_v1.1_approval_cumulative_2026-12-02.json` (62 record cũ + 5 record mới). Nằm ngoài Git như dataset (D-073). TV3 giữ tới khi bàn giao cho TV1 trong deployment package (D-109). Không chạy riêng file bổ sung 5 record vì importer sẽ báo CONFLICT có chủ đích.
+- **Việc của TV1:**
+  - Không cần làm gì để dev: vẫn dùng seed synthetic + `FW_GUARDIAN_MODE=demo` (D-101).
+  - **Thay đổi 02/12 (D-109):** TV1 sẽ nhận deployment package đầy đủ để tự tái tạo 40 org / 67 tài khoản và tự deploy: dataset staging T-34 v1.1, manifest gộp ở trên, dataset thật duyệt sau T-43, QR TestKit, secret deployment (HMAC, DB, API key, `FW_IDENTITY_HMAC_KEY`, Casso). Dataset, manifest, secret đi qua kênh bảo mật riêng, không Git/chat. Gói final đóng ở T-35 sau T-41…T-44; danh sách và cách dùng ở bootstrap guide TV1 §7.
+  - Khi trỏ Guardian vào DB demo của TV3 với `FW_GUARDIAN_REGISTRY=db`, thấy 40 org / 67 tài khoản. Guardian không được cache số tài khoản cũ.
+  - K07 không đổi: claim phải khớp chính xác tên/alias sau chuẩn hoá.
+  - Sắp tới (`st-policy-0.3`, T-41, chưa duyệt): có thể thêm reason code mới (`historical_fraud_report`, `no_known_risk`). TV3 sẽ gửi handoff riêng khi chốt. `/v1` không tra tên chủ tài khoản, nên bot/Guardian không nhận Xanh `no_known_risk`.
+
+## Trạng thái (cập nhật cuối 01/12, T-34-C nghiệm thu D-092)
+- Registry thật đã nạp vào DB demo của TV3 và **kiểm tay xong** [TV3 báo]: import idempotent (40 org / 62 tài khoản, chạy lại `created=0`), demo D1–D9 PASS, **live D10 PASS 5 bước** (org thật dùng ở cả live; org/nhóm/holder synthetic không tồn tại ở live, G2 synthetic không ra Xanh ở live).
+- Chưa kiểm chứng chéo: TV1/TV2 chưa gọi thử registry thật **[CHƯA KIỂM CHỨNG]**. Handoff này TV3 tự gửi.
+
 ## Tóm tắt
 - Registry giờ có thêm **40 tổ chức thật** với **62 tài khoản official** do TV3 duyệt (D-074). Nguồn là dataset v1.1, nạp bằng importer T-34-A3.
 - Các org thật có `is_synthetic=false`, nên dùng được ở **cả `mode=demo` và `mode=live`**. Seed synthetic (EVN-demo, VCB-demo, Công an-demo) giữ nguyên, chỉ dùng ở demo.
@@ -62,7 +79,7 @@ uv run uvicorn fraudweave.api.main:app --no-access-log --no-proxy-headers
 
 ## Đang là stub (không đổi trong T-34)
 - K06: `common/contracts.py:226`, `evidence/ingestion.py:141`
-- K07: `common/contracts.py:109`, `:153`, `safetransfer/claim_providers.py:56`
+- K07: `common/contracts.py:109`, `:153`, `safetransfer/claim_providers.py:67` (số dòng sau T-26, N2 đã vào cache nội bộ; phía ghi vẫn T-31)
 - K09: `common/contracts.py:270`, `registry/service.py:104`
 - K12: `api/web_guard.py:198`
 

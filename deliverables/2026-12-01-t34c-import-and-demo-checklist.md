@@ -2,6 +2,7 @@
 
 > Ngày 01/12/2026, phiên 22. Áp dụng D-073, D-074. TV3 tự chạy toàn bộ. Agent không chạy được vì cần `FW_HMAC_KEY` thật, DB demo và trình duyệt.
 > Tài liệu này không chứa STK thật. Các ca dùng `record_id` và ảnh QR trong `Data_staging\FraudWeave_T34_Dataset_v1.1_Handoff\qr_fixtures\`. Ảnh này do nhóm tự sinh để kiểm thử, **không phải QR gốc của tổ chức**, không dùng để chuyển tiền.
+> **Cập nhật 02/12 (T-39, D-107):** mọi lần import/re-import từ nay dùng `Data_staging\approvals\T34_v1.1_approval_cumulative_2026-12-02.json` (62 record của approval 01/12 + 5 record `dien_luc_tay_ninh`, `approved_at` 2026-12-01). Không chạy riêng file bổ sung: importer báo CONFLICT vì `verified_at` của org khác. Kỳ vọng hiện tại: 40 org / 67 tài khoản unchanged, `created=0`. Lệnh ở mục 1 giữ nguyên, chỉ đổi đường dẫn `$approval`.
 > Ghi kết quả thật vào cột "Kết quả". Ca nào chưa chạy thì giữ [CHƯA KIỂM CHỨNG].
 > **Kết quả cuối 01/12 (TV3 báo, nghiệm thu D-092):** A0 9 pass; A1–A3 import đã áp dụng và idempotent (40 org / 62 tài khoản, `created=0`); D1–D9 PASS (demo); D10 PASS 5 bước (live). Chi tiết ở mục 7.
 > Kết quả trước đó (01/12 sớm): D1–D9 đúng ở demo mode. Bước import ở mục 1 đã chạy (suy ra từ D1/D1b/D1c/D3 ra Xanh), nhưng output của từng lệnh chưa ghi lại. D10 (live) chưa xác nhận.
