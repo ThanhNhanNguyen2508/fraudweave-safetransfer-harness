@@ -10,7 +10,7 @@
 ## Dự án làm gì
 - **SafeTransfer** cảnh báo **trước khi chuyển khoản**: nhập STK hoặc quét VietQR → verdict **Đỏ / Vàng / Xám / Xanh** kèm bằng chứng và reason codes.
 - Giá trị riêng (không chỉ là blacklist): **claim–payee mismatch**. Người nhận tự xưng là X nhưng tài khoản không khớp tài khoản chính thức/đã khai báo của X (C2), là tài khoản cá nhân (C3), đã có evidence verified (C5), hoặc X "không bao giờ yêu cầu" việc này (C6).
-- Mục tiêu: ≥ 95% verdict đúng trên eval set ≥ 150 ca, **0 Xanh sai**, `POST /v1/transfer-risk` p95 ≤ 150 ms, chạy end-to-end độc lập với TV1/TV2.
+- Mục tiêu: ≥ 95% verdict đúng trên eval set ≥ 150 ca, **0 Xanh sai**, chạy end-to-end độc lập với TV1/TV2. Benchmark p95 (T-32) hoãn, ngoài MVP (D-102). Local demo là mặc định, không bắt buộc deploy công khai (D-101).
 - Gate: **G1 29/11 · G2 5/12 · G3 9/12 · TechDay 11/12/2026.**
 
 ## Đọc ở đâu
@@ -32,9 +32,9 @@
 - **Deterministic policy:** verdict từ decision table, không phải điểm ML.
 - Mỗi task đi qua skill `implement-task`; trước mỗi gate chạy `contract-audit` hoặc agent `contract-auditor`.
 - Thử nghiệm nháp vào SANDBOX qua skill `sandbox-experiment`, không bao giờ vào REPO.
-- Thay đổi xong: cho tôi xem diff + kết quả test, **chưa commit** cho tới khi tôi duyệt.
-- Phiên song song: mỗi phiên một worktree ngoài REPO (`...\Implements\worktrees\`), theo @context/git-workflow.md.
-- **Chốt phiên luôn do Claude Code làm** bằng skill `close-session`: nhập ghi chú của Codex trong `deliverables/codex-inbox/`, cập nhật harness, cho tôi xem `git status` và gợi ý commit message. **Tôi tự commit/push.**
+- Thay đổi xong: cho tôi xem diff + kết quả test; không tự commit/push. Nghiệm thu task và commit là hai bước độc lập (D-098): task `done` khi tôi nghiệm thu, không cần chờ commit; chỉ đưa lệnh commit khi tôi yêu cầu.
+- Git (D-097): làm trực tiếp trên `main` của monorepo, TV3 commit + push thẳng `main`; mỗi commit chỉ stage đúng file đã đổi. Chi tiết @context/git-workflow.md.
+- **Chốt phiên luôn do Claude Code làm** bằng skill `close-session`: nhập ghi chú của Codex trong `deliverables/codex-inbox/`, cập nhật harness, cho tôi xem `git status`. **Tôi tự commit/push**, chỉ đưa lệnh/commit message khi tôi yêu cầu (D-098).
 
 ## Quy tắc bắt buộc (nạp tự động)
 @.claude/rules/folder-placement.md

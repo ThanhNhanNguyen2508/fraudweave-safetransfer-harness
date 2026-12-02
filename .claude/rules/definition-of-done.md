@@ -10,4 +10,6 @@ Một task T-xx chỉ được đánh `done` khi **tất cả** điều sau đú
 6. `deliverables/session-log.md` đã ghi.
 7. Đổi contract DRAFT-TV3 → đã làm đủ 4 bước trong `contract-pending.md`.
 
+Commit/push **không** thuộc Definition of Done (D-098): task `done` khi đủ các mục trên và TV3 nghiệm thu, độc lập với việc đã commit hay chưa.
+
 Chưa đủ thì trạng thái là `doing`, và nói rõ còn thiếu bước nào. Không bao giờ báo "done" dựa trên test chưa chạy.

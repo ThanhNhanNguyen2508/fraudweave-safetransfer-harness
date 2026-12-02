@@ -6,7 +6,7 @@
 
 | Tên | Đường dẫn | Dùng cho |
 | --- | --- | --- |
-| Git root sản phẩm | `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI` (remote `origin` = `github.com/ThanhNhanNguyen2508/FraudWaveAI`) | branch, status, diff, log, commit, push, PR |
+| Git root sản phẩm | `C:\Users\Dell\Downloads\MomoTechDay\Implements\FraudWaveAI` (remote `origin` = `github.com/ThanhNhanNguyen2508/FraudWaveAI`) | status, diff, log, commit, push (thẳng `main`, D-097) |
 | REPO = module TV3 | `...\FraudWaveAI\safetransfer` | `uv`, `pytest`, `ruff`, `alembic`, `uvicorn`, `docker compose`, `scripts/*.py`, `.env` |
 | Module TV2 / TV1 | `...\FraudWaveAI\discord` / `...\FraudWaveAI\guardian` | chỉ đọc; môi trường riêng của họ |
 
@@ -31,14 +31,29 @@
 - Commit message: `docs(harness): <tóm tắt phiên>` (Conventional Commits).
 - Không bao giờ commit: `CLAUDE.local.md`, `.claude/settings.local.json`, `.env*`, thư mục tạm (đã có trong `.gitignore`).
 
-## 2. REPO: chiến lược branch
+## 2. REPO: commit thẳng `main` (D-097, 02/12; thay chiến lược nhánh + PR cũ)
 
-- Branch và PR nằm ở **monorepo** `FraudWaveAI` (§0). Nhánh `tv3/*` chỉ đổi file trong `safetransfer/`; thay đổi chạm `discord/`/`guardian/` phải do TV1/TV2 duyệt.
-- `main` **luôn chạy được**: `uv run pytest` pass, `ruff` sạch. Không commit thẳng lên `main`.
-- Nhánh của TV3: `tv3/<module>-<mô-tả-ngắn>`, chữ thường, kebab-case. Ví dụ: `tv3/vietqr-parse-tag38`, `tv3/safetransfer-policy-table`.
-- `<module>` lấy từ danh sách: `fw-common`, `vietqr`, `contracts`, `storage`, `evidence`, `registry`, `groups`, `safetransfer`, `api`, `web-check`, `eval`, `scripts`, `docs`, `ci`.
-- Mỗi nhánh tương ứng 1 task T-xx (hoặc một nhóm nhỏ liền nhau). Gộp vào `main` qua **Pull Request**, ưu tiên squash merge. PR ghi T-xx, Kxx liên quan và output test.
-- Nên bật branch protection cho `main` (cần quyền owner của remote).
+- Không tạo nhánh `tv3/*`, không PR. TV3 commit và push **thẳng vào `main`** của monorepo `FraudWaveAI`.
+- `main` **vẫn phải luôn chạy được**: trước mỗi commit chạy `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` trong REPO (Postgres khi task chạm DB).
+- **Chỉ stage đúng file do commit đó thay đổi:**
+  - Agent đưa danh sách file chính xác (đường dẫn tính từ Git root, ví dụ `safetransfer/src/...`).
+  - Lệnh stage: `git add -- <file1> <file2> ...`. Cấm `git add -A`, `git add .`, `git commit -a`, và cấm stage cả thư mục `-- safetransfer/` khi working tree còn thay đổi không thuộc commit.
+  - Không bao giờ stage file trong `discord/`, `guardian/` hay ở gốc monorepo.
+  - Trước commit: `git diff --cached --name-only` phải **khớp đúng** danh sách; lệch thì `git restore --staged -- <file>` rồi kiểm lại.
+- Trình tự TV3 chạy (ở Git root):
+  ```
+  git add -- <danh sách file>
+  git diff --cached --name-only        # khớp đúng danh sách
+  git commit -m "<type>(<scope>): <mô tả>"
+  git pull --rebase origin main        # TV1/TV2 cũng đẩy lên main
+  git push origin main
+  ```
+  Nếu `pull --rebase` kéo về thay đổi mới trong `safetransfer/`, chạy lại test trước khi push. Còn thay đổi chưa commit khác trong working tree thì dùng `git pull --rebase --autostash origin main`.
+- Mỗi commit tương ứng 1 task T-xx (hoặc một bước rõ ràng của task); message ghi T-xx/D-xxx.
+- **Nghiệm thu và commit tách rời (D-098):** task `done` khi TV3 nghiệm thu, không chờ commit; có thể làm nhiều task rồi commit theo đợt (mỗi đợt vẫn stage đúng từng file). Agent chỉ đưa danh sách file, lệnh và commit message **khi TV3 yêu cầu**.
+- **Theo dõi phạm vi khi chưa commit:** agent ghi trong session-log, cho mỗi task chưa commit, danh sách file của task đó; file bị nhiều task chạm (ví dụ `PLAN.md`, `MAP.md`, `CONTRACT_STATUS.md`, `context/decisions.md`, `deliverables/session-log.md`, `contracts/openapi.json`) được đánh dấu "dùng chung" để TV3 biết một commit theo đợt gồm gì. File dùng chung chỉ đi vào commit đợt chứa mọi task đã sửa nó, hoặc TV3 tách hunk bằng `git add -p -- <file>`.
+- Branch protection trên `main` (nếu bật) phải cho phép TV3 push thẳng.
+- Nhánh `tv3/*` cũ (ví dụ `tv3/docs-compose-project-name` trên remote) là lịch sử; TV3 tự quyết merge hay xoá.
 - **Commit message: Conventional Commits.** `<type>(<scope>): <mô tả tiếng Anh, thì hiện tại>`.
   - type: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`, `perf`. Scope = `<module>`.
   - Ví dụ: `feat(vietqr): parse tag 38 into bank BIN and account`, `test(safetransfer): add golden R2`.
@@ -105,8 +120,8 @@ Thumbs.db
 5. Không trỏ tới SANDBOX hoặc HARNESS: `git grep -n -i -E "Test-for-agent|Agent Workspace"` phải rỗng.
 6. Không có STK hoặc dữ liệu thật trong fixtures/seed (mọi bản ghi có cờ synthetic).
 7. Nếu đổi contract: `CONTRACT_STATUS.md`, `context/decisions.md`, fixtures và `openapi.json` đã đồng bộ.
-8. `git status` sạch, nhánh đúng tên, TV3 đã đồng ý push.
-9. Ở Git root: `git diff --name-only origin/main...HEAD` chỉ chứa `safetransfer/...` (D-093).
+8. Đang ở `main`, đã `git pull --rebase origin main`, TV3 đã đồng ý push.
+9. Ở Git root: `git diff --name-only origin/main..HEAD` chỉ chứa đúng các file `safetransfer/...` của commit (D-093, D-097); `git status --short` chỉ còn thay đổi cố ý chưa commit.
 
 ## 4b. Checklist khi chạy môi trường live (D-049)
 
@@ -119,6 +134,8 @@ Chưa có tài liệu deploy riêng (K12 còn PENDING), nên checklist này nằ
 5. **Name Inquiry Mock** (`data/mock/name_inquiry.json`) chỉ là dữ liệu demo/test, không phải nguồn xác minh ở production (D-050). Hiện service nạp nó ở mọi môi trường; trước khi chạy live phải tắt hoặc thay bằng nguồn thật (task triển khai K12/T-35), nếu không `holder_type` có thể bị gắn nhãn sai.
 
 ## 5. Chạy song song bằng git worktree
+
+> **Tạm dừng từ D-097 (02/12):** không còn nhánh nên không dùng worktree; mục này giữ làm tham khảo nếu TV3 bật lại song song bằng decision mới.
 
 ### Quy tắc
 - **1 phiên agent = 1 worktree = 1 nhánh = 1 vùng module.** Ví dụ chia vùng: `fw-common`, `evidence`, `safetransfer-api`, `web-check`.

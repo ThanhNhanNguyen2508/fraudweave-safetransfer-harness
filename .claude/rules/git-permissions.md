@@ -6,8 +6,9 @@
 | --- | --- |
 | `git status`, `git diff`, `git log`, `git show <rev>` (xem), `git branch` (liệt kê), `git worktree list`, `git config --get ...` (đọc) | `git add`, `git commit`, `git push`, `git stash`, `git merge`, `git rebase`, `git reset`, `git checkout -b` / `git switch -c` (tạo nhánh), `git tag`, mọi lệnh `gh` |
 
-- Cần tạo nhánh, commit, push, mở PR hay tạo worktree thì **nhắc TV3 tự làm**, kèm lệnh gợi ý và commit message gợi ý (Conventional Commits).
-- Cuối phiên: cho TV3 xem `git status` của các repo liên quan và gợi ý commit message. Không làm gì thêm.
-- **Monorepo (D-093):** REPO (`FraudWaveAI\safetransfer`) không phải Git root. Lệnh đọc chạy ở Git root kèm pathspec: `git -C <...\FraudWaveAI> status --short -- safetransfer/`, `git -C <...> diff -- safetransfer/`. Lệnh stage gợi ý cho TV3 luôn có `-- safetransfer/`, không bao giờ `git add -A` / `git add .` ở Git root. Thay đổi lạ trong `discord/`, `guardian/` hay ở gốc: báo TV3, không đụng.
+- Cần commit, push thì **TV3 tự làm**. Agent chỉ đưa lệnh và commit message gợi ý (Conventional Commits) **khi TV3 yêu cầu** (D-098), không tự gợi ý cuối task hay cuối phiên.
+- **D-097:** REPO commit + push thẳng `main` của monorepo, không nhánh, không PR. Lệnh stage gợi ý phải **liệt kê đúng từng file** do commit đó thay đổi (`git add -- <file> ...`), kèm bước kiểm `git diff --cached --name-only` và `git pull --rebase origin main` trước push (git-workflow §2). Không gợi ý `git add -A`, `git add .`, `commit -a`.
+- Cuối phiên: cho TV3 xem `git status` của các repo liên quan. Không làm gì thêm; commit message/lệnh chỉ khi TV3 yêu cầu (D-098).
+- **Monorepo (D-093):** REPO (`FraudWaveAI\safetransfer`) không phải Git root. Lệnh đọc chạy ở Git root kèm pathspec: `git -C <...\FraudWaveAI> status --short -- safetransfer/`, `git -C <...> diff -- safetransfer/`. Lệnh stage gợi ý cho TV3 liệt kê đúng từng file trong `safetransfer/` (D-097), không bao giờ `git add -A` / `git add .` ở Git root. Thay đổi lạ trong `discord/`, `guardian/` hay ở gốc: báo TV3, không đụng.
 - Cấm áp dụng cho mọi shell (Bash, PowerShell) và mọi cách gọi gián tiếp (script, alias, `bash -c`).
 - `.claude/settings.json` deny `git add/commit/push` và `gh` cho Bash. Với PowerShell, luật này được thực thi bằng chính quy tắc này [CHƯA KIỂM CHỨNG cú pháp permission riêng cho PowerShell].

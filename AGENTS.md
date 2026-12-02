@@ -65,12 +65,13 @@ Danh sách K01–K12 và trạng thái hiện tại: `CONTRACT_STATUS.md`, **nơ
 Chi tiết: `context/git-workflow.md`.
 
 - **TV3 tự commit và push (D-017).** Agent **không bao giờ** chạy `git add`, `git commit`, `git push` hay bất kỳ lệnh `gh` nào, kể cả khi được nhờ "tiện tay". Agent chỉ dùng `git status` / `git diff` / `git log` và gợi ý commit message. Chi tiết: `.claude/rules/git-permissions.md`.
-- Không xoá hàng loạt, không ghi đè lịch sử, không tự tạo nhánh hay worktree. Cần thì nhắc TV3 kèm lệnh gợi ý.
-- **REPO (trong monorepo `FraudWaveAI`):** `main` của monorepo luôn chạy được. Không commit thẳng lên `main`. Nhánh đặt tên `tv3/<module>-<mô-tả-ngắn>`, gộp qua Pull Request vào monorepo, commit theo Conventional Commits (`feat(vietqr): ...`). Nhánh `tv3/*` chỉ chứa thay đổi trong `safetransfer/`; gợi ý stage luôn kèm pathspec `-- safetransfer/` (TV3 tự chạy). Trước push phải chạy checklist ở git-workflow §4.
+- Không xoá hàng loạt, không ghi đè lịch sử, không tự tạo nhánh hay worktree.
+- **REPO (trong monorepo `FraudWaveAI`), D-097 (thay chiến lược nhánh/PR cũ):** TV3 commit và push **thẳng vào `main`** của monorepo, không tạo nhánh `tv3/*`, không PR. `main` vẫn phải luôn chạy được (test + ruff pass trước commit). Mỗi commit **chỉ stage đúng các file do commit đó thay đổi**: agent đưa danh sách file chính xác, lệnh stage dạng `git add -- <file1> <file2> ...` (không `git add -A`, `git add .`, `commit -a`, không stage cả thư mục `safetransfer/` khi còn thay đổi khác); trước commit kiểm `git diff --cached --name-only` khớp đúng danh sách; trước push chạy `git pull --rebase origin main` vì TV1/TV2 cũng đẩy lên `main`. Không bao giờ stage file trong `discord/`, `guardian/`. Commit theo Conventional Commits (`feat(vietqr): ...`). Checklist trước push: git-workflow §4.
+- **Nghiệm thu ≠ commit (D-098):** task đạt DoD và được TV3 nghiệm thu thì `done` ngay, không chờ commit/push; có thể commit theo đợt nhiều task. Agent chỉ đưa lệnh commit/push **khi TV3 yêu cầu**. Khi nhiều task chưa commit cùng sửa một file, agent ghi rõ file nào thuộc task nào (và file dùng chung) trong session-log để tránh commit nhầm.
 - **HARNESS:** repo riêng (private), nhánh `main`. TV3 tự commit; Claude Code gợi ý message ở bước chốt phiên.
-- **Chạy song song:** 1 phiên agent = 1 worktree = 1 nhánh = 1 vùng module. Worktree nằm ở `C:\Users\Dell\Downloads\MomoTechDay\Implements\worktrees\<nhánh-đổi-/-thành-->`. Worktree là worktree của **monorepo** (cả 3 module), REPO của phiên = `<worktree>\safetransfer`. **TV3** tạo (script dự kiến T-04b; không dùng `claude --worktree`). Theo D-028, 26/11 chạy tuần tự; chỉ chuyển sang song song nếu tối 27/11 T-17 chưa xong. Thư mục Git root gốc (`Implements\FraudWaveAI`) giữ `main`.
-- Agent luôn khởi động **từ HARNESS** và thêm worktree bằng `--add-dir`. Chỉ sửa code trong `safetransfer/` của worktree phiên mình.
-- **Khoá contract:** tại một thời điểm chỉ một nhánh `tv3/contracts-*` được sửa `common/contracts.py`, `openapi.json` và schema fixtures. Ai giữ khoá thì ghi trong bảng "Worktree đang mở" ở `MAP.md`.
+- **Chạy song song:** tạm dừng từ D-097 (không còn nhánh nên không dùng worktree). Mọi phiên làm tuần tự trực tiếp trên `Implements\FraudWaveAI` (`main`). Muốn chạy song song lại thì TV3 quyết bằng decision mới.
+- Agent luôn khởi động **từ HARNESS** (REPO đã nằm trong `additionalDirectories`). Chỉ sửa code trong `safetransfer/`.
+- **Khoá contract:** tại một thời điểm chỉ một phiên được sửa `common/contracts.py`, `openapi.json` và schema fixtures (D-097: không còn nhánh `tv3/contracts-*`, làm tuần tự).
 
 ## 7b. Vai trò của từng agent với harness
 
